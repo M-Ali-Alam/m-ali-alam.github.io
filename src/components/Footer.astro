@@ -1,12 +1,57 @@
 ---
+import { siteConfig } from '../data/portfolio';
 ---
-<footer class="bg-paper-white dark:bg-inverse-surface border-t border-border-subtle dark:border-outline-variant w-full mt-section-gap">
-  <div class="w-full max-w-[1140px] mx-auto px-margin-mobile md:px-gutter py-12 flex flex-col md:flex-row justify-between items-center gap-4 transition-opacity duration-300">
-    <p class="font-label-caps text-label-caps text-on-surface-variant dark:text-outline-variant">© 2026 Muhammad Ali Alam • Machine Learning for Life Sciences</p>
-    <div class="flex gap-6 font-label-caps text-label-caps">
-      <a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed underline decoration-1 underline-offset-4" href="https://github.com/M-Ali-Alam" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed underline decoration-1 underline-offset-4" href="https://www.linkedin.com/in/muhammad-ali-alam/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed underline decoration-1 underline-offset-4" href="mailto:m.ali.alam.dev@gmail.com">Email</a>
+
+<footer class="w-full bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <div class="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg">
+    <div class="flex flex-col gap-space-xs text-center md:text-left">
+      <p class="text-body-sm text-on-surface">
+        © 2026 {siteConfig.name} · AI Automation · Data-Secure by Design
+      </p>
+      <p class="text-label-sm text-on-surface-variant">
+        {siteConfig.location}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-space-md">
+      <a
+        href={siteConfig.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        GitHub
+      </a>
+      <span class="text-outline-variant text-label-sm" aria-hidden="true">/</span>
+      <a
+        href={siteConfig.linkedinUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        LinkedIn
+      </a>
+      <span class="text-outline-variant text-label-sm" aria-hidden="true">/</span>
+      <a
+        href={`mailto:${siteConfig.email}`}
+        class="text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        Email
+      </a>
+      <span class="text-outline-variant text-label-sm" aria-hidden="true">/</span>
+      <a
+        href="/impressum"
+        class="text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        Impressum
+      </a>
+      <span class="text-outline-variant text-label-sm" aria-hidden="true">/</span>
+      <a
+        href="/privacy"
+        class="text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+      >
+        Privacy
+      </a>
     </div>
   </div>
 </footer>

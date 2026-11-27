@@ -1,284 +1,479 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  siteConfig,
+  statusChips,
+  pillars,
+  methodologySteps,
+  skillGroups,
+  currentlyLearning,
+  researchProjects,
+  publications,
+  experienceItems,
+  educationItems,
+} from '../data/portfolio';
 
-const projects = await getCollection('research');
-
-// Order projects specifically if needed (e.g. echo first, genobench second)
-const sortedProjects = projects.sort((a, b) => {
-  if (a.id === 'echo') return -1;
-  if (b.id === 'echo') return 1;
-  return 0;
-});
+const statusBadgeClasses = {
+  completed: 'bg-secondary-container text-on-secondary-container',
+  'in-progress': 'bg-tertiary-fixed text-on-tertiary-fixed',
+  published: 'bg-primary-fixed text-on-primary-fixed',
+} as const;
 ---
 
-<Layout>
-  <!-- Hero Section -->
-  <section class="py-section-gap grid grid-cols-1 md:grid-cols-12 gap-gutter items-center min-h-[716px]">
-    <div class="md:col-span-8 md:col-start-1">
-      <p class="font-label-caps text-label-caps text-slate-gray mb-4">PORTFOLIO & RESEARCH</p>
-      <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-6">
-        Muhammad Ali Alam — From Language Models to the Language of Life.
-      </h1>
-      <p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-3xl">
-        M.Sc. Computer Science student at the University of Siegen, focusing on machine learning applications in biology and healthcare. My work spans audio-only depression detection to benchmarking linear-time genomic language models.
-      </p>
-      <div class="flex flex-wrap gap-4 items-center">
-        <a class="bg-primary text-on-primary px-6 py-3 rounded hover:bg-ink-black transition-colors font-body-md text-body-md font-medium" href="#research">View Research</a>
-        <a class="border border-outline text-primary px-6 py-3 rounded hover:bg-surface-container-low transition-colors font-body-md text-body-md font-medium" href="#cv">Download CV</a>
-        <div class="flex gap-3 ml-2 border-l border-border-subtle pl-4 h-8 items-center">
-          <a class="text-slate-gray hover:text-primary transition-colors text-sm font-medium" href="https://github.com/M-Ali-Alam" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="text-slate-gray hover:text-primary transition-colors text-sm font-medium" href="https://www.linkedin.com/in/muhammad-ali-alam/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+<BaseLayout>
+  <div class="flex flex-col w-full">
+    <!-- SECTION 1: ABOUT (HERO) -->
+    <section
+      id="about"
+      class="w-full max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl lg:py-space-2xl"
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+        <!-- Left Column: Copy, Actions, Chips -->
+        <div class="lg:col-span-8 flex flex-col gap-space-lg">
+          <div class="flex flex-wrap items-center gap-space-xs">
+            {
+              statusChips.map((chip) => (
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low text-label-sm text-on-surface-variant shadow-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  {chip}
+                </span>
+              ))
+            }
+          </div>
+
+          <h1 class="text-headline-xl text-primary leading-tight tracking-tight">
+            AI automation that scales — without your data leaving your control.
+          </h1>
+
+          <p class="text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+            I'm an AI engineer based in Germany. I build ML and LLM systems that automate real work —
+            from turning raw interview audio into grounded, explainable reports to benchmarking models
+            before they reach production. My research is published at IEEE CODIT and IEEE COINS 2026,
+            and I've shipped production software for a fintech and an education platform. My goal:
+            help organisations adopt AI that is practical, scalable and trustworthy.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+            <a
+              href={siteConfig.cvHref}
+              download
+              class="inline-flex items-center gap-space-xs px-5 py-3 rounded bg-primary text-on-primary text-label-md transition-colors hover:bg-primary-container shadow-sm"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span>Download CV</span>
+            </a>
+            <a
+              href={siteConfig.bookCallHref}
+              class="inline-flex items-center gap-space-xs px-5 py-3 rounded bg-surface-container-lowest text-secondary text-label-md shadow-sm transition-colors hover:bg-surface-container-low"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+              <span>Book a call</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Professional Portrait -->
+        <div class="lg:col-span-4 flex justify-center lg:justify-end">
+          <div class="w-full max-w-[320px] rounded-xl overflow-hidden bg-surface-container-low shadow-md p-2">
+            <img
+              src={siteConfig.portraitSrc}
+              alt={siteConfig.name}
+              width="304"
+              height="304"
+              class="rounded-lg w-full aspect-square object-cover block"
+            />
+          </div>
         </div>
       </div>
-    </div>
-    
-    <div class="hidden md:block md:col-span-4 md:col-start-9">
-      <div class="bg-surface-container-low p-6 rounded border border-border-subtle">
-        <h3 class="font-label-caps text-label-caps text-on-surface-variant mb-3 border-b border-border-subtle pb-2">CURRENT STATUS</h3>
-        <ul class="space-y-3 font-mono-code text-mono-code text-primary">
-          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-gray"></span> M.Sc. Student, Uni Siegen</li>
-          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-gray"></span> Pivoting to Comp. Genomics</li>
-          <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-gray"></span> Seeking PhD Opportunities</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- About Section -->
-  <section class="py-section-gap border-t border-border-subtle" id="about">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-      <div class="md:col-span-4">
-        <h2 class="font-headline-md text-headline-md text-primary mb-2">About Me</h2>
-        <p class="font-label-caps text-label-caps text-slate-gray">MY JOURNEY</p>
-      </div>
-      <div class="md:col-span-8">
-        <div class="space-y-6 font-body-md text-body-md text-on-surface-variant max-w-3xl">
-          <p>
-            My work centers on applying machine learning to high-stakes, real-world problems. I lead the development of ECHO, an audio-based depression detection system evaluated on the DAIC-WOZ benchmark, building on prior multimodal depression-detection research, including a paper published at IEEE CODIT 2026 and another accepted at IEEE COINS 2026. I also developed and published GenoBench, an open-source Python benchmarking framework for genomic foundation models, supporting models such as HyenaDNA and DNABERT-2.
-          </p>
-          <p>
-            Alongside my research, I mentor a cohort of approximately 45 students through an AI engineering certification program and founded AlamKitab, an online bookstore.
-          </p>
-          <p>
-            I welcome connections with researchers and organizations working in genomic machine learning and computational biology.
+    <!-- SECTION 2: WHAT I DO -->
+    <section id="what-i-do" class="w-full bg-surface-container-low py-space-2xl">
+      <div class="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-xl">
+        <div class="flex flex-col gap-space-xs max-w-2xl">
+          <span class="text-label-sm text-secondary uppercase tracking-wider">Engineering Focus</span>
+          <h2 class="text-headline-lg text-primary">What I do</h2>
+          <p class="text-body-lg text-on-surface-variant">
+            AI systems that save time, scale with you, and keep data safe.
           </p>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Research Section -->
-  <section class="py-section-gap border-t border-border-subtle" id="research">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-      <div class="md:col-span-4">
-        <h2 class="font-headline-md text-headline-md text-primary mb-2">Research</h2>
-        <p class="font-label-caps text-label-caps text-slate-gray">ACTIVE PROJECTS</p>
-      </div>
-      <div class="md:col-span-8 space-y-12">
-        {sortedProjects.map((project) => (
-          project.id === 'echo' ? (
-            /* Custom card layout for ECHO matching Stitch Design */
-            <div class="bg-surface p-8 rounded border border-border-subtle hover:border-primary/30 transition-all">
-              <div class="flex items-start justify-between mb-4">
-                <div>
-                  <p class="font-label-caps text-label-caps text-secondary mb-2">{project.data.category}</p>
-                  <h3 class="font-headline-sm text-headline-sm text-primary mb-3">{project.data.title}</h3>
+        <!-- 3 Core Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+          {
+            pillars.map((pillar) => (
+              <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+                <div class="flex flex-col gap-space-md">
+                  <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">
+                      {pillar.icon}
+                    </span>
+                  </div>
+                  <h3 class="text-headline-md text-primary">{pillar.title}</h3>
+                  <p class="text-body-sm text-on-surface-variant leading-relaxed">
+                    {pillar.description}
+                  </p>
                 </div>
-                <span class="bg-surface-container-high px-3 py-1 rounded text-xs font-mono-code">{project.data.status}</span>
-              </div>
-              <p class="font-body-md text-body-md text-on-surface-variant mb-6">
-                {project.data.description}
-              </p>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <h4 class="font-label-caps text-label-caps text-on-surface mb-2 border-b border-border-subtle pb-1">FEATURE EXTRACTION</h4>
-                  <ul class="font-mono-code text-mono-code text-slate-gray space-y-1 text-sm">
-                    <li>- eGeMAPS/openSMILE</li>
-                    <li>- HuBERT-Large, WavLM-Large</li>
-                    <li>- emotion2vec+, data2vec</li>
-                    <li>- Custom WavLM-CLAP head</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4 class="font-label-caps text-label-caps text-on-surface mb-2 border-b border-border-subtle pb-1">METHODOLOGY</h4>
-                  <ul class="font-body-md text-body-md text-slate-gray space-y-1 text-sm">
-                    <li>• Subject-disjoint k-fold CV</li>
-                    <li>• Explicit speaker-leakage probe</li>
-                    <li>• Macro-behavioral timing features</li>
-                  </ul>
+                <div class="pt-space-lg mt-space-md flex flex-col gap-2">
+                  <span class="text-label-sm text-on-surface-variant">{pillar.proof}</span>
+                  <a
+                    href={pillar.href}
+                    class="inline-flex items-center gap-1 text-label-md text-secondary group-hover:underline"
+                  >
+                    <span>See proof →</span>
+                  </a>
                 </div>
               </div>
-              <a class="inline-flex items-center text-primary font-medium hover:text-secondary transition-colors font-body-md" href={`/research/${project.id}`}>
-                Read Detailed Methodology <span class="material-symbols-outlined ml-1 text-sm">arrow_forward</span>
-              </a>
-            </div>
-          ) : (
-            /* Custom card layout for GenoBench matching Stitch Design */
-            <div class="border-l-2 border-primary pl-6 py-2 hover:border-secondary transition-colors">
-              <p class="font-label-caps text-label-caps text-secondary mb-2">{project.data.category}</p>
-              <h3 class="font-headline-sm text-headline-sm text-primary mb-3">{project.data.title}</h3>
-              <p class="font-body-md text-body-md text-on-surface-variant mb-4 max-w-2xl">
-                {project.data.description}
-              </p>
-              <div class="flex flex-wrap gap-2 mb-4">
-                {project.data.tags?.map((tag) => (
-                  <span class="bg-surface-container-low px-2 py-1 rounded text-xs font-mono-code text-slate-gray">{tag}</span>
-                ))}
-              </div>
-              <div class="flex gap-4">
-                <a class="inline-flex items-center text-primary font-medium hover:text-secondary transition-colors font-body-md" href={`/research/${project.id}`}>
-                  Read Project Details <span class="material-symbols-outlined ml-1 text-sm">arrow_forward</span>
-                </a>
-                <a class="inline-flex items-center text-secondary font-medium hover:text-primary transition-colors font-body-md" href="https://github.com/M-Ali-Alam/GenoBench" target="_blank" rel="noopener noreferrer">
-                  View Repository <span class="material-symbols-outlined ml-1 text-sm">arrow_outward</span>
-                </a>
-              </div>
-            </div>
-          )
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Experience Section -->
-  <section class="py-section-gap border-t border-border-subtle" id="experience">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-      <div class="md:col-span-4">
-        <h2 class="font-headline-md text-headline-md text-primary mb-2">Experience</h2>
-        <p class="font-label-caps text-label-caps text-slate-gray">ROLES & MENTORSHIP</p>
-      </div>
-      <div class="md:col-span-8 space-y-8">
-        <!-- Experience Item 1 -->
-        <div class="border-b border-border-subtle pb-6 last:border-none last:pb-0">
-          <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-2">
-            <div>
-              <h3 class="font-headline-sm text-headline-sm text-primary">AuratTech</h3>
-              <p class="text-on-surface-variant text-sm font-medium">Mentorship &amp; Education Lead</p>
-            </div>
-            <span class="text-slate-gray font-mono-code text-sm">2025 - Present</span>
-          </div>
-          <p class="font-body-md text-body-md text-on-surface-variant mb-3">
-            Guiding a cohort of approximately 45 students through DataCamp's "AI Engineer for Data Scientists Associate" track. Leading twice-weekly live sessions and designing educational pipelines.
-          </p>
-          <ul class="list-disc pl-5 font-body-md text-body-md text-slate-gray space-y-1">
-            <li>Built an async pre-session review process using custom forms to identify student blocks beforehand.</li>
-            <li>Run targeted live triage sessions focused specifically on clearing conceptual blocks and debugging code live.</li>
-          </ul>
+            ))
+          }
         </div>
 
-        <!-- Experience Item 2 -->
-        <div class="border-b border-border-subtle pb-6 last:border-none last:pb-0">
-          <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-2">
-            <div>
-              <h3 class="font-headline-sm text-headline-sm text-primary">CreditBook</h3>
-              <p class="text-on-surface-variant text-sm font-medium">Software Engineer</p>
-            </div>
-            <span class="text-slate-gray font-mono-code text-sm">2023 - 2024</span>
-          </div>
-          <p class="font-body-md text-body-md text-on-surface-variant">
-            Full-stack engineering focused on financial ledger APIs. Architected robust, high-performance backends and interactive frontend dashboards.
-          </p>
-          <div class="flex flex-wrap gap-2 mt-3">
-            <span class="bg-surface-container-low px-2 py-0.5 rounded text-xs font-mono-code text-slate-gray">NestJS</span>
-            <span class="bg-surface-container-low px-2 py-0.5 rounded text-xs font-mono-code text-slate-gray">ReactJS</span>
-            <span class="bg-surface-container-low px-2 py-0.5 rounded text-xs font-mono-code text-slate-gray">AWS Lambda</span>
-            <span class="bg-surface-container-low px-2 py-0.5 rounded text-xs font-mono-code text-slate-gray">TypeScript</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Skills Section -->
-  <section class="py-section-gap border-t border-border-subtle" id="skills">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-      <div class="md:col-span-4">
-        <h2 class="font-headline-md text-headline-md text-primary mb-2">Skills</h2>
-        <p class="font-label-caps text-label-caps text-slate-gray">TECHNICAL SKILLS</p>
-      </div>
-      <div class="md:col-span-8 space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <h3 class="font-label-caps text-label-caps text-primary border-b border-border-subtle pb-2 mb-4">LANGUAGES &amp; ML</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">Python</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">PyTorch</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">R</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">HuggingFace</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">SQL</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">Bash</span>
-            </div>
-          </div>
-          <div>
-            <h3 class="font-label-caps text-label-caps text-primary border-b border-border-subtle pb-2 mb-4">INFRASTRUCTURE &amp; TOOLS</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">SLURM (HPC)</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">Docker</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">AWS</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">TypeScript</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">React</span>
-              <span class="bg-surface-container px-3 py-1 rounded text-sm font-mono-code">NestJS</span>
-            </div>
+        <!-- Horizontal 4-step Process -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+          <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Methodology</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+            {
+              methodologySteps.map((step) => (
+                <div class="flex flex-col gap-1 p-space-sm bg-surface rounded">
+                  <span class="text-label-sm text-secondary">{step.number}</span>
+                  <span class="text-headline-sm text-primary">{step.title}</span>
+                </div>
+              ))
+            }
           </div>
         </div>
 
-        <div>
-          <h3 class="font-label-caps text-label-caps text-primary border-b border-border-subtle pb-2 mb-4">LANGUAGES</h3>
-          <div class="space-y-2 font-body-md text-body-md text-slate-gray">
-            <p><strong>English</strong> — C1 (Professional / Academic Fluency)</p>
-            <p><strong>Urdu / Hindi</strong> — Native</p>
-            <p><strong>German</strong> — B1 (Intermediate)</p>
+        <!-- Technical Stack -->
+        <div class="flex flex-col gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+          <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Technical Stack</span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+            {
+              skillGroups.map((group) => (
+                <div class="flex flex-col gap-space-xs">
+                  <span class="text-headline-sm text-primary">{group.title}</span>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    {group.items.map((skill) => (
+                      <span class="px-2.5 py-1 rounded bg-surface text-label-sm text-on-surface">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+          <div class="pt-space-sm">
+            <p class="text-label-sm text-on-surface-variant italic">{currentlyLearning}</p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Side Projects Section -->
-  <section class="py-section-gap border-t border-border-subtle" id="side-projects">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-      <div class="md:col-span-4">
-        <h2 class="font-headline-md text-headline-md text-primary mb-2">Side Projects</h2>
-        <p class="font-label-caps text-label-caps text-slate-gray">INDEPENDENT SHIPPING</p>
-      </div>
-      <div class="md:col-span-8">
-        <div class="bg-surface p-6 rounded border border-border-subtle hover:border-primary/20 transition-all max-w-2xl">
-          <div class="flex justify-between items-start mb-2">
-            <h3 class="font-headline-sm text-headline-sm text-primary">AlamKitab</h3>
-            <span class="text-slate-gray font-mono-code text-xs">Live</span>
-          </div>
-          <p class="font-body-md text-body-md text-on-surface-variant mb-4">
-            An education platform for Pakistani students — combining an online bookstore, live university admission tracking (100+ institutions), a print-on-demand document service, and a free MDCAT test-prep module.
-          </p>
-          <a class="inline-flex items-center text-primary font-medium hover:text-secondary transition-colors font-body-md text-sm" href="https://alamkitab.com" target="_blank" rel="noopener noreferrer">
-            Visit AlamKitab <span class="material-symbols-outlined ml-1 text-sm">arrow_outward</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CV / Contact Section -->
-  <section class="py-section-gap border-t border-border-subtle" id="cv">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-      <div class="md:col-span-4">
-        <h2 class="font-headline-md text-headline-md text-primary mb-2">CV &amp; Contact</h2>
-        <p class="font-label-caps text-label-caps text-slate-gray">GET IN TOUCH</p>
-      </div>
-      <div class="md:col-span-8 space-y-6">
-        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-          Currently exploring PhD positions in computational biology — if that overlaps with your work, I'd like to hear from you.
+    <!-- SECTION 3: RESEARCH & PUBLICATIONS -->
+    <section
+      id="research"
+      class="w-full max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-2xl flex flex-col gap-space-xl"
+    >
+      <div class="flex flex-col gap-space-xs max-w-2xl">
+        <span class="text-label-sm text-secondary uppercase tracking-wider">Empirical Validation</span>
+        <h2 class="text-headline-lg text-primary">Research &amp; publications</h2>
+        <p class="text-body-lg text-on-surface-variant">
+          The rigour I bring to production systems.
         </p>
-        <div class="flex flex-wrap gap-4">
-          <a class="bg-primary text-on-primary px-6 py-3 rounded hover:bg-ink-black transition-colors font-body-md text-body-md font-medium inline-flex items-center" href="/Muhammad_Ali_Alam_CV.pdf" download>
-            <span class="material-symbols-outlined mr-2">download</span> Download CV (PDF)
-          </a>
-          <a class="border border-outline text-primary px-6 py-3 rounded hover:bg-surface-container-low transition-colors font-body-md text-body-md font-medium inline-flex items-center" href="mailto:m.ali.alam.dev@gmail.com">
-            <span class="material-symbols-outlined mr-2">mail</span> Send Email
-          </a>
+      </div>
+
+      <!-- 3 Project Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+        {
+          researchProjects.map((project) => (
+            <article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+              <div class="flex flex-col gap-space-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-headline-md text-primary">{project.title}</h3>
+                  <span
+                    class={`px-2 py-0.5 rounded text-label-sm font-medium shrink-0 ${statusBadgeClasses[project.statusTone]}`}
+                  >
+                    {project.status}
+                  </span>
+                </div>
+                <p class="text-body-sm text-on-surface leading-relaxed">{project.description}</p>
+                <p class="text-body-sm text-secondary font-medium">{project.whyItMatters}</p>
+              </div>
+
+              <div class="flex flex-col gap-space-sm pt-space-xs">
+                <div class="flex flex-wrap gap-1">
+                  {project.tags.map((tag) => (
+                    <span class="px-2 py-0.5 rounded bg-surface text-label-sm text-on-surface-variant">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <div class="flex items-center gap-space-sm pt-space-xs text-label-sm text-secondary">
+                  {project.links.map((link, idx) => (
+                    <>
+                      {idx > 0 && (
+                        <span class="text-outline-variant" aria-hidden="true">
+                          ·
+                        </span>
+                      )}
+                      <a
+                        href={link.href}
+                        target={link.external ? '_blank' : undefined}
+                        rel={link.external ? 'noopener noreferrer' : undefined}
+                        class="hover:underline"
+                      >
+                        {link.label}
+                      </a>
+                    </>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Publications List -->
+      <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">
+            article
+          </span>
+          <span class="text-label-sm text-secondary uppercase tracking-wider">
+            Publications
+          </span>
+        </div>
+        <div class="flex flex-col gap-space-md">
+          {
+            publications.map((pub) => (
+              <a
+                href={pub.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bg-surface p-space-md rounded-lg flex flex-col sm:flex-row sm:items-baseline justify-between gap-space-xs hover:bg-surface-container transition-colors group"
+              >
+                <span class="text-body-md text-primary font-medium group-hover:text-secondary transition-colors">
+                  {pub.title}
+                </span>
+                <span class="inline-flex items-center gap-1 text-label-sm text-secondary shrink-0">
+                  <span>{pub.venue}</span>
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    open_in_new
+                  </span>
+                </span>
+              </a>
+            ))
+          }
         </div>
       </div>
-    </div>
-  </section>
-</Layout>
+    </section>
+
+    <!-- SECTION 4: EXPERIENCE -->
+    <section id="experience" class="w-full bg-surface-container-low py-space-2xl">
+      <div class="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-xl">
+        <div class="flex flex-col gap-space-xs max-w-2xl">
+          <span class="text-label-sm text-secondary uppercase tracking-wider">Career Timeline</span>
+          <h2 class="text-headline-lg text-primary">Experience</h2>
+        </div>
+
+        <div class="flex flex-col gap-space-lg">
+          {
+            experienceItems.map((item) => (
+              <article class="grid grid-cols-1 md:grid-cols-12 gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+                <div class="md:col-span-3">
+                  <span
+                    class={`text-label-md ${item.mutedPeriod ? 'text-on-surface-variant' : 'text-secondary'}`}
+                  >
+                    {item.period}
+                  </span>
+                </div>
+                <div class="md:col-span-9 flex flex-col gap-space-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-headline-md text-primary">
+                      {item.company} — {item.role}
+                    </h3>
+                    {item.link && (
+                      <a
+                        href={item.link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 text-label-sm text-secondary hover:underline"
+                      >
+                        <span>{item.link.label}</span>
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                          open_in_new
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                  {item.description && (
+                    <p class="text-body-md text-on-surface-variant leading-relaxed">
+                      {item.description}
+                    </p>
+                  )}
+                  {item.tags && item.tags.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5 pt-space-xs">
+                      {item.tags.map((tag) => (
+                        <span class="px-2.5 py-0.5 rounded bg-surface text-label-sm text-on-surface-variant">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ACADEMIC BACKGROUND -->
+    <section
+      id="education"
+      class="w-full max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl"
+    >
+      <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <div class="flex items-center gap-2 mb-space-md">
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">
+            school
+          </span>
+          <span class="text-label-sm text-secondary uppercase tracking-wider">
+            Academic Background
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          {
+            educationItems.map((edu) => (
+              <div class="bg-surface p-space-md rounded-lg flex flex-col gap-1">
+                <span class="text-headline-sm text-primary">{edu.degree}</span>
+                <span class="text-body-sm text-on-surface-variant">{edu.institution}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CONTACT -->
+    <section
+      id="contact"
+      class="w-full max-w-[768px] mx-auto px-gutter-mobile md:px-gutter py-space-2xl flex flex-col items-center text-center gap-space-xl"
+    >
+      <div class="flex flex-col items-center gap-space-sm">
+        <span class="text-label-sm text-secondary uppercase tracking-wider">
+          Start a Conversation
+        </span>
+        <h2 class="text-headline-xl text-primary">Get in touch</h2>
+        <p class="text-body-lg text-on-surface-variant leading-relaxed max-w-xl">
+          I'm open to AI engineering roles, freelance projects, and collaborations on interesting
+          problems — especially where AI can take over repetitive work without compromising data.
+          If that sounds like something you're working on, I'd like to hear from you.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-space-md">
+        <a
+          href={`mailto:${siteConfig.email}`}
+          class="inline-flex items-center gap-space-xs px-6 py-3.5 rounded bg-primary text-on-primary text-label-md transition-colors hover:bg-primary-container shadow-sm"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+          <span>Email me</span>
+        </a>
+        <a
+          href={siteConfig.cvHref}
+          download
+          class="inline-flex items-center gap-space-xs px-6 py-3.5 rounded bg-surface-container-lowest text-on-surface text-label-md shadow-sm transition-colors hover:bg-surface-container-low"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Download CV</span>
+        </a>
+      </div>
+
+      <!-- Email copy, links, metadata -->
+      <div class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col items-center gap-space-md">
+        <div class="flex items-center gap-space-xs bg-surface px-4 py-2 rounded-lg">
+          <span id="email-address" class="text-label-md text-primary font-semibold select-all">
+            {siteConfig.email}
+          </span>
+          <button
+            id="copy-btn"
+            type="button"
+            aria-label="Copy email address"
+            title="Copy email address"
+            class="text-on-surface-variant hover:text-secondary transition-colors p-1 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+              content_copy
+            </span>
+          </button>
+        </div>
+
+        <span
+          id="copy-feedback"
+          role="status"
+          aria-live="polite"
+          class="hidden text-label-sm text-secondary -mt-2"
+        >
+          Copied to clipboard
+        </span>
+
+        <div class="flex items-center gap-space-lg">
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
+            <span>GitHub</span>
+          </a>
+          <span class="text-outline-variant text-label-sm" aria-hidden="true">·</span>
+          <a
+            href={siteConfig.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-variant hover:text-primary transition-colors"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
+            <span>LinkedIn</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col items-center gap-1 pt-space-xs text-body-sm text-on-surface-variant">
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">
+              location_on
+            </span>
+            <span>{siteConfig.location}</span>
+          </div>
+          <p class="text-label-sm">Languages: {siteConfig.languages}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const copyBtn = document.getElementById('copy-btn');
+  const emailEl = document.getElementById('email-address');
+  const feedbackEl = document.getElementById('copy-feedback');
+
+  if (copyBtn && emailEl && feedbackEl) {
+    copyBtn.addEventListener('click', async () => {
+      const email = emailEl.textContent?.trim() ?? '';
+      try {
+        await navigator.clipboard.writeText(email);
+        feedbackEl.classList.remove('hidden');
+        setTimeout(() => feedbackEl.classList.add('hidden'), 2000);
+      } catch {
+        // Fallback: select the email text if clipboard permission is unavailable
+        const range = document.createRange();
+        range.selectNodeContents(emailEl);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    });
+  }
+</script>

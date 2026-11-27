@@ -1,0 +1,101 @@
+---
+import { navLinks, siteConfig } from '../data/portfolio';
+---
+
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <div class="h-16 max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter flex items-center justify-between gap-space-md">
+    <!-- Brand -->
+    <div class="flex items-center gap-space-sm">
+      <a
+        href="/"
+        class="text-headline-sm text-primary tracking-tight transition-colors hover:text-secondary"
+      >
+        {siteConfig.name}
+      </a>
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-low text-label-sm text-secondary">
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+        {siteConfig.roleBadge}
+      </span>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Primary" class="hidden lg:flex items-center gap-space-lg">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Actions + Mobile Toggle -->
+    <div class="flex items-center gap-space-sm">
+      <a
+        href={siteConfig.cvHref}
+        download
+        class="inline-flex items-center gap-space-xs px-3.5 py-2 rounded bg-primary text-on-primary text-label-sm transition-colors hover:bg-primary-container"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+        <span>Download CV</span>
+      </a>
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-low text-primary hover:bg-surface-container transition-colors"
+      >
+        <span id="mobile-menu-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div
+    id="mobile-menu"
+    class="hidden lg:hidden bg-surface-container-lowest border-t border-surface-container shadow-md"
+  >
+    <nav aria-label="Mobile" class="max-w-[1200px] mx-auto px-gutter-mobile py-space-md flex flex-col gap-space-xs">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="mobile-nav-link px-3 py-2.5 rounded text-body-md text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIcon = document.getElementById('mobile-menu-icon');
+
+  if (toggleBtn && mobileMenu && menuIcon) {
+    const closeMenu = () => {
+      mobileMenu.classList.add('hidden');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      menuIcon.textContent = 'menu';
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      toggleBtn.setAttribute('aria-expanded', String(!isHidden));
+      menuIcon.textContent = isHidden ? 'menu' : 'close';
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
+</script>

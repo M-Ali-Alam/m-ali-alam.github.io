@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/portfolio';
+---
+
+<BaseLayout
+  title={`Privacy Policy — ${siteConfig.name}`}
+  description={`Privacy policy (Datenschutzerklärung) for ${siteConfig.name}.`}
+>
+  <section class="w-full max-w-[768px] mx-auto px-gutter-mobile md:px-gutter py-space-xl lg:py-space-2xl flex flex-col gap-space-xl">
+    <div class="flex flex-col gap-space-xs">
+      <a
+        href="/"
+        class="inline-flex items-center gap-1 text-label-sm text-secondary hover:underline w-fit mb-space-xs"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>Back to portfolio</span>
+      </a>
+      <span class="text-label-sm text-secondary uppercase tracking-wider">Data Protection</span>
+      <h1 class="text-headline-xl text-primary">Privacy Policy</h1>
+      <p class="text-body-sm text-on-surface-variant">
+        Information on data processing in accordance with Art. 13 GDPR (DSGVO).
+      </p>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg text-body-md text-on-surface-variant">
+      <div class="flex flex-col gap-space-xs">
+        <h2 class="text-headline-sm text-primary">1. Controller</h2>
+        <p class="text-body-sm leading-relaxed">
+          {siteConfig.name}, {siteConfig.location}. Contact:{' '}
+          <a href={`mailto:${siteConfig.email}`} class="text-secondary hover:underline">
+            {siteConfig.email}
+          </a>
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-space-xs">
+        <h2 class="text-headline-sm text-primary">2. Hosting (GitHub Pages)</h2>
+        <p class="text-body-sm leading-relaxed">
+          This static website is hosted via GitHub Pages (GitHub Inc., 88 Colin P Kelly Jr St,
+          San Francisco, CA 94107, USA). When you visit this site, GitHub may process technical
+          server log data (such as IP address, date/time of request, browser type, and referring
+          URL) to deliver the website and maintain security (Art. 6(1)(f) GDPR).
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-space-xs">
+        <h2 class="text-headline-sm text-primary">3. Cookies &amp; Analytics</h2>
+        <p class="text-body-sm leading-relaxed">
+          This website does not use cookies, tracking pixels, or third-party analytics tools.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-space-xs">
+        <h2 class="text-headline-sm text-primary">4. External Fonts</h2>
+        <p class="text-body-sm leading-relaxed">
+          Web fonts and icons are loaded via Google Fonts to ensure consistent typography across
+          devices. When your browser requests these fonts, your IP address is transmitted to Google
+          servers.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-space-xs">
+        <h2 class="text-headline-sm text-primary">5. Email Contact</h2>
+        <p class="text-body-sm leading-relaxed">
+          If you contact me by email, the information you provide (including your email address and
+          message content) is processed solely to handle your inquiry (Art. 6(1)(b) / Art. 6(1)(f)
+          GDPR) and is not shared with third parties without your consent.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-space-xs">
+        <h2 class="text-headline-sm text-primary">6. Your Rights</h2>
+        <p class="text-body-sm leading-relaxed">
+          Under the GDPR, you have the right to request access, rectification, erasure, restriction
+          of processing, and data portability, as well as the right to object to processing and to
+          lodge a complaint with a supervisory authority. To exercise these rights, email{' '}
+          <a href={`mailto:${siteConfig.email}`} class="text-secondary hover:underline">
+            {siteConfig.email}
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
