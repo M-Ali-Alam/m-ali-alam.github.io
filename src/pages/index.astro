@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactModal from '../components/ContactModal.astro';
 import {
   siteConfig,
   statusChips,
@@ -25,63 +26,76 @@ const statusBadgeClasses = {
     <!-- SECTION 1: ABOUT (HERO) -->
     <section
       id="about"
-      class="w-full max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl lg:py-space-2xl"
+      class="relative w-full overflow-hidden"
     >
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-        <!-- Left Column: Copy, Actions, Chips -->
-        <div class="lg:col-span-8 flex flex-col gap-space-lg">
-          <div class="flex flex-wrap items-center gap-space-xs">
-            {
-              statusChips.map((chip) => (
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low text-label-sm text-on-surface-variant shadow-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  {chip}
-                </span>
-              ))
-            }
+      <!-- Interactive Neural Mesh Canvas -->
+      <canvas
+        id="hero-neural-canvas"
+        aria-hidden="true"
+        class="absolute inset-0 w-full h-full pointer-events-auto opacity-95"
+      ></canvas>
+
+      <div class="relative z-10 max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl lg:py-space-2xl pointer-events-none">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+          <!-- Left Column: Copy, Actions, Chips -->
+          <div class="lg:col-span-8 flex flex-col gap-space-lg pointer-events-auto">
+            <div class="flex flex-wrap items-center gap-space-xs">
+              {
+                statusChips.map((chip) => (
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low/90 backdrop-blur-xs border border-outline-variant/30 text-label-sm text-on-surface-variant shadow-sm">
+                    <span class="relative flex h-1.5 w-1.5">
+                      <span class="beacon-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-secondary"></span>
+                    </span>
+                    {chip}
+                  </span>
+                ))
+              }
+            </div>
+
+            <h1 class="text-headline-xl text-primary leading-tight tracking-tight">
+              AI automation that scales — without your data leaving your control.
+            </h1>
+
+            <p class="text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+              I'm an AI engineer based in Germany. I build ML and LLM systems that automate real work —
+              from turning raw interview audio into grounded, explainable reports to benchmarking models
+              before they reach production. My research is published at IEEE CODIT and IEEE COINS 2026,
+              and I've shipped production software for a fintech and an education platform. My goal:
+              help organisations adopt AI that is practical, scalable and trustworthy.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+              <a
+                href={siteConfig.cvHref}
+                download
+                class="inline-flex items-center gap-space-xs px-5 py-3 rounded bg-primary text-on-primary text-label-md transition-all duration-200 hover:bg-primary-container hover:-translate-y-0.5 shadow-sm hover:shadow-md"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                <span>Download CV</span>
+              </a>
+              <button
+                type="button"
+                data-open-contact="call"
+                class="inline-flex items-center gap-space-xs px-5 py-3 rounded bg-surface-container-lowest text-secondary border border-outline-variant/40 text-label-md shadow-sm transition-all duration-200 hover:bg-surface-container-low hover:border-secondary/40 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+                <span>Book a call</span>
+              </button>
+            </div>
           </div>
 
-          <h1 class="text-headline-xl text-primary leading-tight tracking-tight">
-            AI automation that scales — without your data leaving your control.
-          </h1>
-
-          <p class="text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
-            I'm an AI engineer based in Germany. I build ML and LLM systems that automate real work —
-            from turning raw interview audio into grounded, explainable reports to benchmarking models
-            before they reach production. My research is published at IEEE CODIT and IEEE COINS 2026,
-            and I've shipped production software for a fintech and an education platform. My goal:
-            help organisations adopt AI that is practical, scalable and trustworthy.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
-            <a
-              href={siteConfig.cvHref}
-              download
-              class="inline-flex items-center gap-space-xs px-5 py-3 rounded bg-primary text-on-primary text-label-md transition-colors hover:bg-primary-container shadow-sm"
-            >
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
-              <span>Download CV</span>
-            </a>
-            <a
-              href={siteConfig.bookCallHref}
-              class="inline-flex items-center gap-space-xs px-5 py-3 rounded bg-surface-container-lowest text-secondary text-label-md shadow-sm transition-colors hover:bg-surface-container-low"
-            >
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
-              <span>Book a call</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Right Column: Professional Portrait -->
-        <div class="lg:col-span-4 flex justify-center lg:justify-end">
-          <div class="w-full max-w-[320px] rounded-xl overflow-hidden bg-surface-container-low shadow-md p-2">
-            <img
-              src={siteConfig.portraitSrc}
-              alt={siteConfig.name}
-              width="304"
-              height="304"
-              class="rounded-lg w-full aspect-square object-cover block"
-            />
+          <!-- Right Column: Professional Portrait -->
+          <div class="lg:col-span-4 flex justify-center lg:justify-end pointer-events-auto">
+            <div class="w-full max-w-[320px] rounded-xl overflow-hidden bg-surface-container-low border border-outline-variant/30 shadow-md p-2">
+              <img
+                src={siteConfig.portraitSrc}
+                alt={siteConfig.name}
+                width="304"
+                height="304"
+                class="rounded-lg w-full aspect-square object-cover block"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -90,7 +104,7 @@ const statusBadgeClasses = {
     <!-- SECTION 2: WHAT I DO -->
     <section id="what-i-do" class="w-full bg-surface-container-low py-space-2xl">
       <div class="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-xl">
-        <div class="flex flex-col gap-space-xs max-w-2xl">
+        <div class="reveal-on-scroll flex flex-col gap-space-xs max-w-2xl">
           <span class="text-label-sm text-secondary uppercase tracking-wider">Engineering Focus</span>
           <h2 class="text-headline-lg text-primary">What I do</h2>
           <p class="text-body-lg text-on-surface-variant">
@@ -101,8 +115,11 @@ const statusBadgeClasses = {
         <!-- 3 Core Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
           {
-            pillars.map((pillar) => (
-              <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+            pillars.map((pillar, i) => (
+              <div
+                style={`transition-delay: ${i * 80}ms`}
+                class="reveal-on-scroll bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col justify-between"
+              >
                 <div class="flex flex-col gap-space-md">
                   <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
                     <span class="material-symbols-outlined text-[24px]" aria-hidden="true">
@@ -129,7 +146,7 @@ const statusBadgeClasses = {
         </div>
 
         <!-- Horizontal 4-step Process -->
-        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+        <div class="reveal-on-scroll bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
           <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Methodology</span>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
             {
@@ -144,7 +161,11 @@ const statusBadgeClasses = {
         </div>
 
         <!-- Technical Stack -->
-        <div class="flex flex-col gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+        <div class="reveal-on-scroll relative overflow-hidden flex flex-col gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30">
+          <div class="stack-trace-top" aria-hidden="true"></div>
+          <div class="stack-trace-right" aria-hidden="true"></div>
+          <div class="stack-trace-bottom" aria-hidden="true"></div>
+          <div class="stack-trace-left" aria-hidden="true"></div>
           <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">Technical Stack</span>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
             {
@@ -153,7 +174,7 @@ const statusBadgeClasses = {
                   <span class="text-headline-sm text-primary">{group.title}</span>
                   <div class="flex flex-wrap gap-1.5 pt-1">
                     {group.items.map((skill) => (
-                      <span class="px-2.5 py-1 rounded bg-surface text-label-sm text-on-surface">
+                      <span class="px-2.5 py-1 rounded bg-surface border border-transparent hover:border-secondary/30 text-label-sm text-on-surface transition-colors">
                         {skill}
                       </span>
                     ))}
@@ -174,7 +195,7 @@ const statusBadgeClasses = {
       id="research"
       class="w-full max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-2xl flex flex-col gap-space-xl"
     >
-      <div class="flex flex-col gap-space-xs max-w-2xl">
+      <div class="reveal-on-scroll flex flex-col gap-space-xs max-w-2xl">
         <span class="text-label-sm text-secondary uppercase tracking-wider">Empirical Validation</span>
         <h2 class="text-headline-lg text-primary">Research &amp; publications</h2>
         <p class="text-body-lg text-on-surface-variant">
@@ -185,8 +206,11 @@ const statusBadgeClasses = {
       <!-- 3 Project Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
         {
-          researchProjects.map((project) => (
-            <article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+          researchProjects.map((project, i) => (
+            <article
+              style={`transition-delay: ${i * 80}ms`}
+              class="reveal-on-scroll bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col justify-between gap-space-md"
+            >
               <div class="flex flex-col gap-space-sm">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="text-headline-md text-primary">{project.title}</h3>
@@ -234,7 +258,7 @@ const statusBadgeClasses = {
       </div>
 
       <!-- Publications List -->
-      <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+      <div class="reveal-on-scroll bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">
             article
@@ -250,7 +274,7 @@ const statusBadgeClasses = {
                 href={pub.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="bg-surface p-space-md rounded-lg flex flex-col sm:flex-row sm:items-baseline justify-between gap-space-xs hover:bg-surface-container transition-colors group"
+                class="bg-surface p-space-md rounded-lg border border-transparent hover:border-secondary/40 hover:bg-surface-container-lowest hover:shadow-md hover:-translate-y-0.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-space-xs transition-all duration-200 group"
               >
                 <span class="text-body-md text-primary font-medium group-hover:text-secondary transition-colors">
                   {pub.title}
@@ -271,7 +295,7 @@ const statusBadgeClasses = {
     <!-- SECTION 4: EXPERIENCE -->
     <section id="experience" class="w-full bg-surface-container-low py-space-2xl">
       <div class="max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter flex flex-col gap-space-xl">
-        <div class="flex flex-col gap-space-xs max-w-2xl">
+        <div class="reveal-on-scroll flex flex-col gap-space-xs max-w-2xl">
           <span class="text-label-sm text-secondary uppercase tracking-wider">Career Timeline</span>
           <h2 class="text-headline-lg text-primary">Experience</h2>
         </div>
@@ -279,7 +303,7 @@ const statusBadgeClasses = {
         <div class="flex flex-col gap-space-lg">
           {
             experienceItems.map((item) => (
-              <article class="grid grid-cols-1 md:grid-cols-12 gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+              <article class="reveal-on-scroll grid grid-cols-1 md:grid-cols-12 gap-space-md bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30">
                 <div class="md:col-span-3">
                   <span
                     class={`text-label-md ${item.mutedPeriod ? 'text-on-surface-variant' : 'text-secondary'}`}
@@ -333,7 +357,7 @@ const statusBadgeClasses = {
       id="education"
       class="w-full max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl"
     >
-      <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+      <div class="reveal-on-scroll bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30">
         <div class="flex items-center gap-2 mb-space-md">
           <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">
             school
@@ -360,7 +384,7 @@ const statusBadgeClasses = {
       id="contact"
       class="w-full max-w-[768px] mx-auto px-gutter-mobile md:px-gutter py-space-2xl flex flex-col items-center text-center gap-space-xl"
     >
-      <div class="flex flex-col items-center gap-space-sm">
+      <div class="reveal-on-scroll flex flex-col items-center gap-space-sm">
         <span class="text-label-sm text-secondary uppercase tracking-wider">
           Start a Conversation
         </span>
@@ -372,18 +396,19 @@ const statusBadgeClasses = {
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-space-md">
-        <a
-          href={`mailto:${siteConfig.email}`}
-          class="inline-flex items-center gap-space-xs px-6 py-3.5 rounded bg-primary text-on-primary text-label-md transition-colors hover:bg-primary-container shadow-sm"
+      <div class="reveal-on-scroll flex flex-wrap items-center justify-center gap-space-md">
+        <button
+          type="button"
+          data-open-contact="email"
+          class="inline-flex items-center gap-space-xs px-6 py-3.5 rounded bg-primary text-on-primary text-label-md transition-all duration-200 hover:bg-primary-container hover:-translate-y-0.5 shadow-sm hover:shadow-md cursor-pointer"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
           <span>Email me</span>
-        </a>
+        </button>
         <a
           href={siteConfig.cvHref}
           download
-          class="inline-flex items-center gap-space-xs px-6 py-3.5 rounded bg-surface-container-lowest text-on-surface text-label-md shadow-sm transition-colors hover:bg-surface-container-low"
+          class="inline-flex items-center gap-space-xs px-6 py-3.5 rounded bg-surface-container-lowest text-on-surface border border-outline-variant/40 text-label-md shadow-sm transition-all duration-200 hover:bg-surface-container-low hover:border-secondary/40 hover:-translate-y-0.5"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
           <span>Download CV</span>
@@ -391,7 +416,7 @@ const statusBadgeClasses = {
       </div>
 
       <!-- Email copy, links, metadata -->
-      <div class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col items-center gap-space-md">
+      <div class="reveal-on-scroll w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col items-center gap-space-md">
         <div class="flex items-center gap-space-xs bg-surface px-4 py-2 rounded-lg">
           <span id="email-address" class="text-label-md text-primary font-semibold select-all">
             {siteConfig.email}
@@ -403,7 +428,7 @@ const statusBadgeClasses = {
             title="Copy email address"
             class="text-on-surface-variant hover:text-secondary transition-colors p-1 cursor-pointer"
           >
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+            <span id="copy-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">
               content_copy
             </span>
           </button>
@@ -452,28 +477,180 @@ const statusBadgeClasses = {
       </div>
     </section>
   </div>
+  <ContactModal />
 </BaseLayout>
 
 <script>
-  const copyBtn = document.getElementById('copy-btn');
-  const emailEl = document.getElementById('email-address');
-  const feedbackEl = document.getElementById('copy-feedback');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (copyBtn && emailEl && feedbackEl) {
-    copyBtn.addEventListener('click', async () => {
-      const email = emailEl.textContent?.trim() ?? '';
-      try {
-        await navigator.clipboard.writeText(email);
-        feedbackEl.classList.remove('hidden');
-        setTimeout(() => feedbackEl.classList.add('hidden'), 2000);
-      } catch {
-        // Fallback: select the email text if clipboard permission is unavailable
-        const range = document.createRange();
-        range.selectNodeContents(emailEl);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(range);
+  // 1. Interactive Neural Mesh Canvas in Hero
+  (() => {
+    const canvas = document.getElementById('hero-neural-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    interface Particle {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      radius: number;
+      baseAlpha: number;
+    }
+
+    let width = 0;
+    let height = 0;
+    let particles: Particle[] = [];
+    const mouse: { x: number | null; y: number | null; maxDist: number } = {
+      x: null,
+      y: null,
+      maxDist: 140,
+    };
+
+    const initParticles = () => {
+      particles = [];
+      const count = Math.min(Math.floor((width * height) / 10000), 68);
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          radius: Math.random() * 2.4 + 2.0,
+          baseAlpha: Math.random() * 0.35 + 0.3,
+        });
       }
+    };
+
+    const drawFrame = (animate: boolean) => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        if (animate) {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          if (mouse.x !== null && mouse.y !== null) {
+            const dx = mouse.x - p.x;
+            const dy = mouse.y - p.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > 0 && dist < mouse.maxDist) {
+              const force = (1 - dist / mouse.maxDist) * 0.6;
+              p.x -= (dx / dist) * force;
+              p.y -= (dy / dist) * force;
+            }
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 106, 97, ${p.baseAlpha})`;
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            const alpha = (1 - dist / 150) * 0.3;
+            ctx.strokeStyle = `rgba(0, 106, 97, ${alpha})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (animate) {
+        requestAnimationFrame(() => drawFrame(true));
+      }
+    };
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      width = canvas.width = parent.offsetWidth;
+      height = canvas.height = parent.offsetHeight;
+      initParticles();
+      if (prefersReducedMotion) drawFrame(false);
+    };
+
+    window.addEventListener('resize', resize);
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
     });
-  }
+    canvas.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    resize();
+    if (!prefersReducedMotion) {
+      requestAnimationFrame(() => drawFrame(true));
+    }
+  })();
+
+  // 2. Scroll Reveal via IntersectionObserver
+  (() => {
+    const reveals = document.querySelectorAll('.reveal-on-scroll');
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      reveals.forEach((el) => el.classList.add('revealed'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -40px 0px', threshold: 0.1 }
+    );
+
+    reveals.forEach((el) => observer.observe(el));
+  })();
+
+  // 3. Clipboard copy with icon morph
+  (() => {
+    const copyBtn = document.getElementById('copy-btn');
+    const copyIcon = document.getElementById('copy-icon');
+    const emailEl = document.getElementById('email-address');
+    const feedbackEl = document.getElementById('copy-feedback');
+
+    if (copyBtn && emailEl && feedbackEl) {
+      copyBtn.addEventListener('click', async () => {
+        const email = emailEl.textContent?.trim() ?? '';
+        try {
+          await navigator.clipboard.writeText(email);
+          feedbackEl.classList.remove('hidden');
+          if (copyIcon) copyIcon.textContent = 'check';
+          setTimeout(() => {
+            feedbackEl.classList.add('hidden');
+            if (copyIcon) copyIcon.textContent = 'content_copy';
+          }, 2000);
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(emailEl);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        }
+      });
+    }
+  })();
 </script>

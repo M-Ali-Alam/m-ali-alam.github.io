@@ -194,3 +194,141 @@
   letter-spacing: 0.02em;
   font-weight: 500;
 }
+
+/* Refined micro-interactions & ambient animations */
+@keyframes beaconPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.beacon-ping {
+  animation: beaconPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Scroll reveal utility */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 4-sided perimeter trace for Technical Stack */
+@keyframes perimeterTop {
+  0% {
+    transform: translateX(-100%);
+  }
+  28%,
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes perimeterRight {
+  0%,
+  22% {
+    transform: translateY(-100%);
+  }
+  52%,
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+@keyframes perimeterBottom {
+  0%,
+  46% {
+    transform: translateX(200%);
+  }
+  76%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes perimeterLeft {
+  0%,
+  70% {
+    transform: translateY(200%);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
+.stack-trace-top,
+.stack-trace-right,
+.stack-trace-bottom,
+.stack-trace-left {
+  position: absolute;
+  pointer-events: none;
+}
+
+.stack-trace-top {
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, #006a61, #89f5e7, transparent);
+  animation: perimeterTop 6s linear infinite;
+}
+
+.stack-trace-right {
+  top: 0;
+  right: 0;
+  width: 2px;
+  height: 50%;
+  background: linear-gradient(180deg, transparent, #006a61, #89f5e7, transparent);
+  animation: perimeterRight 6s linear infinite;
+}
+
+.stack-trace-bottom {
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 50%;
+  background: linear-gradient(270deg, transparent, #006a61, #89f5e7, transparent);
+  animation: perimeterBottom 6s linear infinite;
+}
+
+.stack-trace-left {
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 50%;
+  background: linear-gradient(0deg, transparent, #006a61, #89f5e7, transparent);
+  animation: perimeterLeft 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-ping,
+  .stack-trace-top,
+  .stack-trace-right,
+  .stack-trace-bottom,
+  .stack-trace-left {
+    animation: none !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

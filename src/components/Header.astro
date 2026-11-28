@@ -2,18 +2,21 @@
 import { navLinks, siteConfig } from '../data/portfolio';
 ---
 
-<header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl border-b border-surface-container/60 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
   <div class="h-16 max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter flex items-center justify-between gap-space-md">
     <!-- Brand -->
     <div class="flex items-center gap-space-sm">
       <a
         href="/"
-        class="text-headline-sm text-primary tracking-tight transition-colors hover:text-secondary"
+        class="text-headline-sm text-primary tracking-tight transition-colors duration-200 hover:text-secondary"
       >
         {siteConfig.name}
       </a>
-      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-low text-label-sm text-secondary">
-        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-low text-label-sm text-secondary border border-secondary/20">
+        <span class="relative flex h-1.5 w-1.5">
+          <span class="beacon-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-secondary"></span>
+        </span>
         {siteConfig.roleBadge}
       </span>
     </div>
@@ -24,7 +27,7 @@ import { navLinks, siteConfig } from '../data/portfolio';
         navLinks.map((link) => (
           <a
             href={link.href}
-            class="text-body-sm text-on-surface-variant hover:text-primary transition-colors"
+            class="text-body-sm text-on-surface-variant hover:text-primary transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-secondary after:origin-bottom-right after:scale-x-0 hover:after:scale-x-100 hover:after:origin-bottom-left after:transition-transform after:duration-200"
           >
             {link.label}
           </a>
