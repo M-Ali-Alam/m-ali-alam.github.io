@@ -32,8 +32,26 @@ const statusBadgeClasses = {
       <canvas
         id="hero-neural-canvas"
         aria-hidden="true"
-        class="absolute inset-0 w-full h-full pointer-events-auto opacity-95"
+        class="absolute inset-0 w-full h-full pointer-events-none opacity-95"
       ></canvas>
+
+      <!-- Subtle gamified HUD (hidden until user clicks hero mesh) -->
+      <div
+        id="neural-hud"
+        class="hidden absolute bottom-3 right-4 z-20 items-center gap-2 px-2.5 py-1 rounded bg-surface-container-lowest/85 backdrop-blur-sm border border-secondary/25 shadow-xs text-label-sm text-on-surface-variant"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+        <span id="neural-hud-text">Forward pass · 0 activations</span>
+        <button
+          id="neural-hud-reset"
+          type="button"
+          title="Reset neural mesh"
+          aria-label="Reset neural mesh"
+          class="text-on-surface-variant hover:text-secondary transition-colors cursor-pointer inline-flex items-center"
+        >
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">refresh</span>
+        </button>
+      </div>
 
       <div class="relative z-10 max-w-[1200px] mx-auto px-gutter-mobile md:px-gutter py-space-xl lg:py-space-2xl pointer-events-none">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
@@ -483,75 +501,182 @@ const statusBadgeClasses = {
 <script>
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Interactive Neural Mesh Canvas in Hero
+  // 1. Interactive Neural Mesh Canvas ("Forward Pass" Gamification)
   (() => {
+    const heroSection = document.getElementById('about');
     const canvas = document.getElementById('hero-neural-canvas') as HTMLCanvasElement | null;
-    if (!canvas) return;
+    const hud = document.getElementById('neural-hud');
+    const hudText = document.getElementById('neural-hud-text');
+    const hudReset = document.getElementById('neural-hud-reset');
+    if (!heroSection || !canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     interface Particle {
+      id: number;
       x: number;
       y: number;
       vx: number;
       vy: number;
       radius: number;
       baseAlpha: number;
+      activation: number;
+    }
+
+    interface Signal {
+      from: Particle;
+      to: Particle;
+      progress: number;
+      speed: number;
+      hop: number;
+      visited: Set<number>;
+    }
+
+    interface Ripple {
+      x: number;
+      y: number;
+      radius: number;
+      maxRadius: number;
+      alpha: number;
     }
 
     let width = 0;
     let height = 0;
+    let nextId = 1;
     let particles: Particle[] = [];
-    const mouse: { x: number | null; y: number | null; maxDist: number } = {
-      x: null,
-      y: null,
-      maxDist: 140,
+    let signals: Signal[] = [];
+    let ripples: Ripple[] = [];
+    let totalActivations = 0;
+    const LINK_DIST = 155;
+    const CURSOR_LINK_DIST = 175;
+    const MAX_PARTICLES = 85;
+    const MAX_HOPS = 3;
+
+    const mouse: { x: number | null; y: number | null } = { x: null, y: null };
+
+    const updateHud = () => {
+      if (!hud || !hudText) return;
+      hud.classList.remove('hidden');
+      hud.classList.add('inline-flex');
+      const suffix = totalActivations >= 25 ? ' · converged ✓' : '';
+      hudText.textContent = `Forward pass · ${totalActivations} activations${suffix}`;
     };
+
+    const spawnParticle = (x: number, y: number, activated = 0): Particle => ({
+      id: nextId++,
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      radius: Math.random() * 2.2 + 2.0,
+      baseAlpha: Math.random() * 0.35 + 0.3,
+      activation: activated,
+    });
 
     const initParticles = () => {
       particles = [];
-      const count = Math.min(Math.floor((width * height) / 10000), 68);
+      signals = [];
+      ripples = [];
+      const count = Math.min(Math.floor((width * height) / 10000), 64);
       for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: (Math.random() - 0.5) * 0.45,
-          radius: Math.random() * 2.4 + 2.0,
-          baseAlpha: Math.random() * 0.35 + 0.3,
-        });
+        particles.push(spawnParticle(Math.random() * width, Math.random() * height, 0));
       }
+    };
+
+    const propagateFrom = (source: Particle, hop: number, visited: Set<number>) => {
+      if (hop > MAX_HOPS) return;
+      visited.add(source.id);
+      let fanout = 0;
+      for (const target of particles) {
+        if (visited.has(target.id)) continue;
+        const dx = target.x - source.x;
+        const dy = target.y - source.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < LINK_DIST * 1.15 && fanout < 4) {
+          visited.add(target.id);
+          signals.push({
+            from: source,
+            to: target,
+            progress: 0,
+            speed: 0.045 + Math.random() * 0.025,
+            hop,
+            visited,
+          });
+          fanout++;
+        }
+      }
+    };
+
+    const triggerPulseAt = (x: number, y: number) => {
+      ripples.push({ x, y, radius: 4, maxRadius: 72, alpha: 0.55 });
+
+      let origin: Particle;
+      if (particles.length < MAX_PARTICLES) {
+        origin = spawnParticle(x, y, 1);
+        particles.push(origin);
+      } else {
+        // Activate the closest existing neuron
+        origin = particles.reduce((best, p) => {
+          const dBest = Math.hypot(best.x - x, best.y - y);
+          const dP = Math.hypot(p.x - x, p.y - y);
+          return dP < dBest ? p : best;
+        }, particles[0]);
+        origin.activation = 1;
+      }
+
+      totalActivations++;
+      updateHud();
+      propagateFrom(origin, 1, new Set<number>());
     };
 
     const drawFrame = (animate: boolean) => {
       ctx.clearRect(0, 0, width, height);
 
+      // Update & draw ripples
+      if (animate) {
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += 2.2;
+          r.alpha *= 0.93;
+          if (r.alpha < 0.02 || r.radius > r.maxRadius) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(0, 106, 97, ${r.alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      // Draw edges between particles
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
         if (animate) {
           p.x += p.vx;
           p.y += p.vy;
-
           if (p.x < 0 || p.x > width) p.vx *= -1;
           if (p.y < 0 || p.y > height) p.vy *= -1;
 
+          // Decay neuron activation smoothly
+          if (p.activation > 0) {
+            p.activation = Math.max(0, p.activation - 0.018);
+          }
+
+          // Gentle cursor magnetic pull within medium range
           if (mouse.x !== null && mouse.y !== null) {
             const dx = mouse.x - p.x;
             const dy = mouse.y - p.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist > 0 && dist < mouse.maxDist) {
-              const force = (1 - dist / mouse.maxDist) * 0.6;
-              p.x -= (dx / dist) * force;
-              p.y -= (dy / dist) * force;
+            if (dist > 36 && dist < CURSOR_LINK_DIST) {
+              const pull = (1 - dist / CURSOR_LINK_DIST) * 0.18;
+              p.x += (dx / dist) * pull;
+              p.y += (dy / dist) * pull;
             }
           }
         }
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 106, 97, ${p.baseAlpha})`;
-        ctx.fill();
 
         for (let j = i + 1; j < particles.length; j++) {
           const p2 = particles[j];
@@ -559,16 +684,86 @@ const statusBadgeClasses = {
           const dy = p.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (dist < 150) {
+          if (dist < LINK_DIST) {
+            const energy = Math.max(p.activation, p2.activation);
+            const alpha = (1 - dist / LINK_DIST) * (0.28 + energy * 0.45);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            const alpha = (1 - dist / 150) * 0.3;
             ctx.strokeStyle = `rgba(0, 106, 97, ${alpha})`;
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.1 + energy * 1.1;
             ctx.stroke();
           }
         }
+      }
+
+      // Draw active cursor neuron & bridges to nearby nodes
+      if (animate && mouse.x !== null && mouse.y !== null) {
+        for (const p of particles) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < CURSOR_LINK_DIST) {
+            const alpha = (1 - dist / CURSOR_LINK_DIST) * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.lineTo(p.x, p.y);
+            ctx.strokeStyle = `rgba(0, 106, 97, ${alpha})`;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 106, 97, 0.7)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(134, 242, 228, 0.28)';
+        ctx.fill();
+      }
+
+      // Update & draw traveling forward-pass signal packets
+      if (animate) {
+        for (let i = signals.length - 1; i >= 0; i--) {
+          const s = signals[i];
+          s.progress += s.speed;
+          if (s.progress >= 1) {
+            s.to.activation = 1;
+            totalActivations++;
+            updateHud();
+            propagateFrom(s.to, s.hop + 1, s.visited);
+            signals.splice(i, 1);
+            continue;
+          }
+          const sx = s.from.x + (s.to.x - s.from.x) * s.progress;
+          const sy = s.from.y + (s.to.y - s.from.y) * s.progress;
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#006a61';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(134, 242, 228, 0.55)';
+          ctx.fill();
+        }
+      }
+
+      // Draw neuron nodes
+      for (const p of particles) {
+        if (p.activation > 0.05) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius + 6 * p.activation, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(134, 242, 228, ${p.activation * 0.55})`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius + p.activation * 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 106, 97, ${Math.min(1, p.baseAlpha + p.activation * 0.65)})`;
+        ctx.fill();
       }
 
       if (animate) {
@@ -577,24 +772,41 @@ const statusBadgeClasses = {
     };
 
     const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      width = canvas.width = parent.offsetWidth;
-      height = canvas.height = parent.offsetHeight;
+      width = canvas.width = heroSection.offsetWidth;
+      height = canvas.height = heroSection.offsetHeight;
       initParticles();
       if (prefersReducedMotion) drawFrame(false);
     };
 
     window.addEventListener('resize', resize);
-    canvas.addEventListener('mousemove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    });
-    canvas.addEventListener('mouseleave', () => {
-      mouse.x = null;
-      mouse.y = null;
-    });
+
+    if (!prefersReducedMotion) {
+      heroSection.addEventListener('mousemove', (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+
+      heroSection.addEventListener('mouseleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      heroSection.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('a, button, img')) return;
+        const rect = heroSection.getBoundingClientRect();
+        triggerPulseAt(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
+      hudReset?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        totalActivations = 0;
+        initParticles();
+        hud?.classList.add('hidden');
+        hud?.classList.remove('inline-flex');
+      });
+    }
 
     resize();
     if (!prefersReducedMotion) {
