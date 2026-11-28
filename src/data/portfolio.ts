@@ -43,7 +43,7 @@ export const pillars: Pillar[] = [
     title: 'Automate',
     description:
       'LLM workflows and pipelines that turn raw data into reports and decisions — e.g. an audio-to-report pipeline with grounded, explainable LLM summaries.',
-    proof: 'Proof: DepressiVoice-LLM, ECHO',
+    proof: 'Applied in: DepressiVoice-LLM, ECHO',
     href: '#research',
   },
   {
@@ -51,7 +51,7 @@ export const pillars: Pillar[] = [
     title: 'Scale',
     description:
       'Systems that run reliably and cost-efficiently: serverless (AWS Lambda), containers (Docker), HPC batch processing, and benchmarking before launch.',
-    proof: 'Proof: GenoBench, CreditBook',
+    proof: 'Applied in: GenoBench, CreditBook',
     href: '#research',
   },
   {
@@ -59,7 +59,7 @@ export const pillars: Pillar[] = [
     title: 'Protect',
     description:
       'Designed so your data stays under your control: self-hosted models, data minimisation, and leakage-tested evaluation.',
-    proof: 'Proof: ECHO, IEEE CODIT 2026 paper',
+    proof: 'Applied in: ECHO, IEEE CoDIT 2026',
     href: '#research',
   },
 ];
@@ -97,6 +97,7 @@ export interface ProjectLink {
 
 export interface ResearchProject {
   title: string;
+  detailsHref: string;
   status: string;
   statusTone: 'completed' | 'in-progress' | 'published';
   description: string;
@@ -108,6 +109,7 @@ export interface ResearchProject {
 export const researchProjects: ResearchProject[] = [
   {
     title: 'DepressiVoice-LLM',
+    detailsHref: '/projects/depressivoice-llm',
     status: 'Completed',
     statusTone: 'completed',
     description:
@@ -115,6 +117,10 @@ export const researchProjects: ResearchProject[] = [
     whyItMatters: 'Why it matters: trustworthy, explainable LLM output.',
     tags: ['WavLM', 'MentalRoBERTa', 'Cross-Modal Transformers', 'XAI'],
     links: [
+      {
+        label: 'Details',
+        href: '/projects/depressivoice-llm',
+      },
       {
         label: 'Paper',
         href: 'https://ieeexplore.ieee.org/abstract/document/11715641',
@@ -129,29 +135,40 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     title: 'ECHO',
+    detailsHref: '/projects/echo',
     status: 'In progress',
     statusTone: 'in-progress',
     description:
       'Audio-only depression detection: an automated pipeline from raw recordings to predictions, with subject-disjoint validation and a speaker-leakage probe.',
     whyItMatters: 'Why it matters: sensitive data handled without leakage.',
-    tags: ['PyTorch', 'WavLM', 'HuBERT', 'pyannote', 'SLURM'],
+    tags: ['PyTorch', 'Emotion2Vec', 'WavLM', 'pyannote', 'SLURM'],
     links: [
       {
+        label: 'Details',
+        href: '/projects/echo',
+      },
+      {
         label: 'GitHub',
-        href: 'https://github.com/M-Ali-Alam',
+        href: 'https://github.com/M-Ali-Alam/ECHO',
         external: true,
       },
     ],
   },
   {
     title: 'GenoBench',
+    detailsHref: '/projects/genobench',
     status: 'Published on PyPI',
     statusTone: 'published',
     description:
       'Open-source tool that benchmarks AI models on accuracy, speed and GPU memory before deployment.',
-    whyItMatters: 'Why it matters: choose the right model before you pay for it.',
+    whyItMatters:
+      'Why it matters: rigorous accuracy-vs-hardware analysis across Genomic Foundation Models.',
     tags: ['Python', 'PyTorch', 'HuggingFace'],
     links: [
+      {
+        label: 'Details',
+        href: '/projects/genobench',
+      },
       {
         label: 'PyPI',
         href: 'https://pypi.org/project/genobench/',

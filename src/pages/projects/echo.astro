@@ -1,0 +1,218 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+const featureSpaces = [
+  {
+    paradigm: 'Affective-Guided',
+    model: 'Emotion2Vec-Large',
+    dim: '1024-D',
+    f1: '0.6555',
+    fdrDims: '861 (84.08%)',
+    maxR: '0.5252',
+    highlight: true,
+  },
+  {
+    paradigm: 'General Paralinguistic',
+    model: 'WavLM-Large',
+    dim: '1024-D',
+    f1: '0.6300',
+    fdrDims: '17 (1.66%)',
+    maxR: '0.2926',
+    highlight: false,
+  },
+  {
+    paradigm: 'Semantic-Guided (ASR)',
+    model: 'Whisper-Large-v3',
+    dim: '1280-D',
+    f1: '0.6097',
+    fdrDims: '3 (0.23%)',
+    maxR: '0.3262',
+    highlight: false,
+  },
+  {
+    paradigm: 'Non-Verbal Vocal Burst',
+    model: 'Voc2Vec-HuBERT (L12)',
+    dim: '768-D',
+    f1: '0.5573',
+    fdrDims: '1 (0.13%)',
+    maxR: '0.2778',
+    highlight: false,
+  },
+  {
+    paradigm: 'Handcrafted Physiological',
+    model: 'eGeMAPS LLDs (openSMILE)',
+    dim: '25-D',
+    f1: '0.4370',
+    fdrDims: '0 (0.00%)',
+    maxR: '0.1576',
+    highlight: false,
+  },
+];
+
+const engineeringHighlights = [
+  {
+    title: 'Patient-Only Signal Conditioning',
+    detail:
+      'Isolated patient tracks via pyannote speaker diarization maps, standardized to 16 kHz mono, and applied global zero-mean unit-variance normalization per interview to preserve clinically meaningful vocal volume dynamics.',
+  },
+  {
+    title: 'Memory-Safe Long-Audio Inference',
+    detail:
+      'Split 15+ minute recordings into non-overlapping 30-second blocks to avoid quadratic Transformer attention blow-up, passing short final chunks directly without artificial zero-padding.',
+  },
+  {
+    title: 'Voicing-Aware eGeMAPS Pooling',
+    detail:
+      'Prevented silence bias by pooling pitch-dependent LLDs (F0, jitter, shimmer, HNR) strictly over voiced frames (F0 > 0) while pooling spectral LLDs over all active speech frames, with a 1e-6 Z-score floor.',
+  },
+  {
+    title: 'Strict Statistical Guardrails',
+    detail:
+      'Evaluated all representation spaces under 5-fold stratified linear probing with balanced class weights plus Benjamini-Hochberg FDR multiple-comparison correction to separate true clinical signal from statistical noise.',
+  },
+];
+---
+
+<ProjectLayout
+  title="ECHO — Efficient Clinical Health Observer"
+  subtitle="Audio-only clinical depression detection pipeline evaluated across 275 DAIC-WOZ interview sessions (219 participant profiles), systematically benchmarking five speech representation paradigms."
+  status="In progress"
+  statusTone="in-progress"
+  meta="DAIC-WOZ Benchmark · Audio-Only ML Pipeline · Private Research Repository"
+  tags={[
+    'PyTorch',
+    'Emotion2Vec',
+    'WavLM-Large',
+    'Whisper-Large-v3',
+    'Voc2Vec-HuBERT',
+    'eGeMAPS / openSMILE',
+    'pyannote.audio',
+    'Hydra',
+    'SLURM / HPC',
+  ]}
+  actions={[
+    {
+      label: 'GitHub (Private Repo)',
+      href: 'https://github.com/M-Ali-Alam/ECHO',
+      icon: 'lock',
+      primary: true,
+      external: true,
+    },
+  ]}
+  prevProject={{ title: 'DepressiVoice-LLM', href: '/projects/depressivoice-llm' }}
+  nextProject={{ title: 'GenoBench', href: '/projects/genobench' }}
+>
+  <!-- Overview -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Motivation</span>
+    <h2 class="text-headline-md text-primary">Isolating true vocal biomarkers without text transcripts</h2>
+    <p class="text-body-md text-on-surface-variant leading-relaxed">
+      ECHO investigates how far an audio-only pipeline can go in screening for depressive symptoms
+      without relying on sensitive speech transcripts. Built with modular Hydra configs for both
+      local RTX GPUs and University of Siegen OMNI HPC nodes, the pipeline decomposes the problem
+      into three clean axes: <strong class="text-primary font-semibold">Encoder</strong> (what
+      pretrained representation captures clinical signal),{' '}
+      <strong class="text-primary font-semibold">Temporal Aggregator</strong> (Mamba / Transformers /
+      attention pooling), and <strong class="text-primary font-semibold">Prediction Head</strong>{' '}
+      (binary classification + continuous PHQ-8 regression).
+    </p>
+  </section>
+
+  <!-- Progress Representation Comparison -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Progress</span>
+    <h2 class="text-headline-md text-primary">Five-Paradigm Feature Representation Benchmark</h2>
+    <p class="text-body-sm text-on-surface-variant leading-relaxed">
+      Evaluated across 275 clinical sessions using standardized 5-fold stratified linear probing
+      (balanced Logistic Regression) and Pearson correlation with Benjamini-Hochberg FDR correction
+      (<code>p_adj &lt; 0.05</code>).
+    </p>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-outline-variant/40 text-label-sm text-on-surface-variant">
+            <th class="py-2.5 pr-4 font-medium">Paradigm</th>
+            <th class="py-2.5 pr-4 font-medium">Model</th>
+            <th class="py-2.5 pr-4 font-medium">Dim</th>
+            <th class="py-2.5 pr-4 font-medium">Macro F1</th>
+            <th class="py-2.5 pr-4 font-medium">FDR-Significant Dims</th>
+            <th class="py-2.5 font-medium">Max Pearson r</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-body-sm">
+          {
+            featureSpaces.map((row) => (
+              <tr class={row.highlight ? 'bg-secondary-container/25' : ''}>
+                <td class="py-3 pr-4 text-on-surface-variant">{row.paradigm}</td>
+                <td class="py-3 pr-4 font-medium text-primary whitespace-nowrap">{row.model}</td>
+                <td class="py-3 pr-4 font-mono text-on-surface-variant">{row.dim}</td>
+                <td class="py-3 pr-4 font-mono text-primary font-semibold">{row.f1}</td>
+                <td class="py-3 pr-4 font-mono text-secondary">{row.fdrDims}</td>
+                <td class="py-3 font-mono text-primary">{row.maxR}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-surface rounded-lg p-space-md flex flex-col gap-1.5 text-body-sm text-on-surface-variant">
+      <span class="text-label-sm text-primary uppercase tracking-wider">Key Scientific Takeaways</span>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>
+          <strong class="text-primary font-semibold">Affective alignment wins:</strong>{' '}
+          Emotion2Vec-Large achieved the highest linear-probe Macro F1 (0.6555), peak correlation
+          (r = 0.5252), and 84.08% of its dimensions survived FDR correction — confirming that
+          SER-pretrained manifolds align directly with flat affect and reduced vocal valence.
+        </li>
+        <li>
+          <strong class="text-primary font-semibold">FDR exposes false discoveries:</strong>{' '}
+          After multiple-comparison correction, Whisper-Large-v3 and WavLM-Large dropped to just 3
+          and 17 significant dimensions respectively.
+        </li>
+        <li>
+          <strong class="text-primary font-semibold">Mean-pooling collapse on eGeMAPS:</strong>{' '}
+          Averaging physiological LLDs over 15-minute interviews erased temporal trajectories (Macro
+          F1: 0.4370), motivating sequence modeling over full frame-level streams in the next phase.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Engineering Highlights -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Engineering &amp; Rigour</span>
+    <h2 class="text-headline-md text-primary">Pipeline Design Decisions</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+      {
+        engineeringHighlights.map((item) => (
+          <div class="bg-surface rounded-lg p-space-md flex flex-col gap-1.5">
+            <h3 class="text-headline-sm text-primary">{item.title}</h3>
+            <p class="text-body-sm text-on-surface-variant leading-relaxed">{item.detail}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Active Next Steps -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Current Phase</span>
+    <h2 class="text-headline-md text-primary">What's Next in ECHO</h2>
+    <ul class="list-disc pl-5 space-y-1.5 text-body-sm text-on-surface-variant">
+      <li>
+        Multi-encoder fusion combining Emotion2Vec (affect), Voc2Vec (non-verbal bursts), and
+        eGeMAPS (vocal physiology).
+      </li>
+      <li>
+        Frame-level temporal sequence modeling (Mamba / temporal Transformers) to capture speech
+        rate shifts, pause structure, and prosodic contours directly.
+      </li>
+      <li>
+        Learnable weighted layer sums and parameter-efficient fine-tuning (LoRA) on Emotion2Vec
+        blocks under strict subject-disjoint evaluation.
+      </li>
+    </ul>
+  </section>
+</ProjectLayout>

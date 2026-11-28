@@ -1,0 +1,173 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+const supportedModels = [
+  { name: 'hyenadna', model: 'HyenaDNA-tiny (SSM)', size: '~1.3M', notes: 'LongSafari/hyenadna-tiny-1k-seqlen-hf' },
+  { name: 'hyenadna_small', model: 'HyenaDNA-small (SSM)', size: '~30M', notes: 'LongSafari/hyenadna-small-32k-seqlen-hf' },
+  { name: 'dnabert2', model: 'DNABERT-2 (BERT, BPE)', size: '~117M', notes: 'Patched with PyTorch eager-attention fallback' },
+  { name: 'nucleotide_transformer', model: 'Nucleotide Transformer v2', size: '~50M', notes: 'Multi-species ESM-style, float32' },
+  { name: 'gena_lm', model: 'Gena-LM (BERT-base, BPE)', size: '~110M', notes: 'Capped at 512 tokens (~2,000 bp)' },
+  { name: 'kmer_lr', model: '3-mer frequency baseline', size: '64-D', notes: 'CPU-only, no pretraining' },
+  { name: 'onehot_cnn', model: 'Frozen one-hot CNN baseline', size: '512-D', notes: 'Seeded random-init conv baseline' },
+];
+
+const supportedTasks = [
+  { task: 'coding_vs_intergenic', samples: '25,000' },
+  { task: 'human_vs_worm', samples: '25,000' },
+  { task: 'human_enhancers_cohn', samples: '6,948' },
+  { task: 'human_enhancers_ensembl', samples: '30,970' },
+  { task: 'human_nontarget_promoters', samples: '9,034' },
+  { task: 'human_ocr_ensembl', samples: '34,952' },
+  { task: 'drosophila_enhancers_stark', samples: '1,730' },
+  { task: 'mouse_enhancers_ensembl', samples: '242' },
+];
+
+const sampleOutput = `{
+  "model": "dnabert2",
+  "task": "human_vs_worm",
+  "evaluation_protocol": "linear_probing",
+  "feature_standardization": true,
+  "metrics": { "mcc": 0.7968, "auprc": 0.9515, "sample_count": 50 },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "peak_memory_mib": 508.6,
+    "avg_batch_inference_latency_ms": 25.73
+  }
+}`;
+---
+
+<ProjectLayout
+  title="GenoBench"
+  subtitle="A hardware-aware Python evaluation framework that jointly measures biological classification performance (MCC, AUPRC) and physical GPU cost (peak VRAM, CUDA event latency) for Genomic Foundation Models."
+  status="Published on PyPI"
+  statusTone="published"
+  meta="Open-Source Python Package · MIT License · 7 Built-in Models · 8 Genomic Tasks"
+  tags={[
+    'Python 3.10+',
+    'PyTorch',
+    'HuggingFace',
+    'CUDA Profiling',
+    'HyenaDNA',
+    'DNABERT-2',
+    'Nucleotide Transformer',
+    'Genomic Benchmarks',
+  ]}
+  actions={[
+    {
+      label: 'GitHub Repository',
+      href: 'https://github.com/M-Ali-Alam/GenoBench',
+      icon: 'code',
+      primary: true,
+      external: true,
+    },
+    {
+      label: 'PyPI Package',
+      href: 'https://pypi.org/project/genobench/',
+      icon: 'package_2',
+      external: true,
+    },
+  ]}
+  prevProject={{ title: 'ECHO', href: '/projects/echo' }}
+>
+  <!-- Overview -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Motivation</span>
+    <h2 class="text-headline-md text-primary">
+      Unified biological and hardware-aware analysis of Genomic Foundation Models
+    </h2>
+    <p class="text-body-md text-on-surface-variant leading-relaxed">
+      Most genomic benchmarks report accuracy in isolation, ignoring how quadratic Transformers vs.
+      linear-time State Space Models scale in VRAM and latency on real hardware. GenoBench unifies
+      both under a single reproducible linear probing protocol: frozen mean-pooled embeddings,
+      train-split-only <code>StandardScaler</code> normalization, Logistic Regression probing
+      (MCC &amp; AUPRC), and CUDA event-based latency &amp; peak memory profiling logged to
+      structured JSONL.
+    </p>
+  </section>
+
+  <!-- Quickstart CLI -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Quick Start</span>
+    <h2 class="text-headline-md text-primary">Install &amp; Run via CLI</h2>
+    <pre class="bg-surface rounded-lg p-space-md overflow-x-auto text-label-sm text-on-surface leading-relaxed"><code>git clone https://github.com/M-Ali-Alam/GenoBench.git
+cd GenoBench &amp;&amp; pip install -e .
+
+# Evaluate HyenaDNA on human_vs_worm with hardware profiling
+genobench --model hyenadna --task human_vs_worm --batch_size 16 --max_length 1024
+
+# Run DNABERT-2 with the built-in eager-attention fallback patch
+genobench --model dnabert2 --task human_vs_worm --batch_size 16 --max_length 1024</code></pre>
+
+    <div class="flex flex-col gap-1.5">
+      <span class="text-label-sm text-on-surface-variant uppercase tracking-wider">
+        Structured JSONL Output Schema
+      </span>
+      <pre class="bg-surface rounded-lg p-space-md overflow-x-auto text-label-sm text-on-surface leading-relaxed"><code>{sampleOutput}</code></pre>
+    </div>
+  </section>
+
+  <!-- Supported Models -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Model Registry</span>
+    <h2 class="text-headline-md text-primary">Supported Models &amp; Baselines</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-outline-variant/40 text-label-sm text-on-surface-variant">
+            <th class="py-2.5 pr-4 font-medium">Registry Key</th>
+            <th class="py-2.5 pr-4 font-medium">Architecture</th>
+            <th class="py-2.5 pr-4 font-medium">Size</th>
+            <th class="py-2.5 font-medium">Notes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-body-sm">
+          {
+            supportedModels.map((m) => (
+              <tr>
+                <td class="py-2.5 pr-4 font-mono text-secondary whitespace-nowrap">{m.name}</td>
+                <td class="py-2.5 pr-4 text-primary font-medium">{m.model}</td>
+                <td class="py-2.5 pr-4 font-mono text-on-surface-variant whitespace-nowrap">{m.size}</td>
+                <td class="py-2.5 text-on-surface-variant">{m.notes}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Supported Tasks & Engineering -->
+  <section class="grid grid-cols-1 md:grid-cols-12 gap-space-lg">
+    <div class="md:col-span-7 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+      <span class="text-label-sm text-secondary uppercase tracking-wider">Dataset Registry</span>
+      <h2 class="text-headline-md text-primary">8 Genomic Benchmarks Tasks</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {
+          supportedTasks.map((t) => (
+            <div class="bg-surface rounded px-3 py-2 flex items-center justify-between gap-2">
+              <span class="font-mono text-label-sm text-primary truncate">{t.task}</span>
+              <span class="font-mono text-label-sm text-on-surface-variant shrink-0">{t.samples}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="md:col-span-5 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+      <span class="text-label-sm text-secondary uppercase tracking-wider">Engineering Quality</span>
+      <h2 class="text-headline-md text-primary">Built to Extend</h2>
+      <ul class="list-disc pl-5 space-y-2 text-body-sm text-on-surface-variant">
+        <li>
+          Clean <code>BaseGFM</code> registry/factory architecture with dedicated model, task,
+          hardware probe, and metric modules.
+        </li>
+        <li>
+          Trusted HuggingFace checkpoint whitelist for wrappers loading remote code.
+        </li>
+        <li>
+          Unit test suite covering models, tasks, and classification metrics (<code>unittest</code>).
+        </li>
+      </ul>
+    </div>
+  </section>
+</ProjectLayout>

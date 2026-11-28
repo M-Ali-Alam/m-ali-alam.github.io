@@ -72,7 +72,7 @@ const statusBadgeClasses = {
             </div>
 
             <h1 class="text-headline-xl text-primary leading-tight tracking-tight">
-              AI automation that scales — without your data leaving your control.
+              AI automation that scales without your data leaving your control.
             </h1>
 
             <p class="text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
@@ -126,7 +126,7 @@ const statusBadgeClasses = {
           <span class="text-label-sm text-secondary uppercase tracking-wider">Engineering Focus</span>
           <h2 class="text-headline-lg text-primary">What I do</h2>
           <p class="text-body-lg text-on-surface-variant">
-            AI systems that save time, scale with you, and keep data safe.
+            Applied ML and LLM systems engineered to automate workflows, scale reliably, and protect sensitive data.
           </p>
         </div>
 
@@ -153,9 +153,9 @@ const statusBadgeClasses = {
                   <span class="text-label-sm text-on-surface-variant">{pillar.proof}</span>
                   <a
                     href={pillar.href}
-                    class="inline-flex items-center gap-1 text-label-md text-secondary group-hover:underline"
+                    class="inline-flex items-center gap-1 text-label-md text-secondary hover:underline"
                   >
-                    <span>See proof →</span>
+                    <span>View work →</span>
                   </a>
                 </div>
               </div>
@@ -227,13 +227,20 @@ const statusBadgeClasses = {
           researchProjects.map((project, i) => (
             <article
               style={`transition-delay: ${i * 80}ms`}
-              class="reveal-on-scroll bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col justify-between gap-space-md"
+              class="reveal-on-scroll relative cursor-pointer bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 hover:border-secondary/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-space-md group"
             >
               <div class="flex flex-col gap-space-sm">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-headline-md text-primary">{project.title}</h3>
+                  <h3 class="text-headline-md text-primary group-hover:text-secondary transition-colors">
+                    <a
+                      href={project.detailsHref}
+                      class="after:absolute after:inset-0 after:content-[''] focus:outline-none"
+                    >
+                      {project.title}
+                    </a>
+                  </h3>
                   <span
-                    class={`px-2 py-0.5 rounded text-label-sm font-medium shrink-0 ${statusBadgeClasses[project.statusTone]}`}
+                    class={`relative z-10 px-2 py-0.5 rounded text-label-sm font-medium shrink-0 ${statusBadgeClasses[project.statusTone]}`}
                   >
                     {project.status}
                   </span>
@@ -250,24 +257,37 @@ const statusBadgeClasses = {
                     </span>
                   ))}
                 </div>
-                <div class="flex items-center gap-space-sm pt-space-xs text-label-sm text-secondary">
-                  {project.links.map((link, idx) => (
-                    <>
-                      {idx > 0 && (
-                        <span class="text-outline-variant" aria-hidden="true">
-                          ·
-                        </span>
-                      )}
-                      <a
-                        href={link.href}
-                        target={link.external ? '_blank' : undefined}
-                        rel={link.external ? 'noopener noreferrer' : undefined}
-                        class="hover:underline"
-                      >
-                        {link.label}
-                      </a>
-                    </>
-                  ))}
+                <div class="flex items-center justify-between gap-space-sm pt-space-xs border-t border-surface-container text-label-sm">
+                  <span class="inline-flex items-center gap-1 text-secondary font-medium">
+                    <span>Read details</span>
+                    <span
+                      class="material-symbols-outlined text-[15px] transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    >
+                      arrow_forward
+                    </span>
+                  </span>
+                  <div class="relative z-10 flex items-center gap-space-sm text-on-surface-variant">
+                    {project.links
+                      .filter((link) => link.external)
+                      .map((link, idx) => (
+                        <>
+                          {idx > 0 && (
+                            <span class="text-outline-variant" aria-hidden="true">
+                              ·
+                            </span>
+                          )}
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="hover:text-secondary hover:underline transition-colors"
+                          >
+                            {link.label}
+                          </a>
+                        </>
+                      ))}
+                  </div>
                 </div>
               </div>
             </article>

@@ -1,0 +1,288 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+const pipelinePhases = [
+  {
+    phase: 'Phase 1',
+    title: 'Leakage-Resilient Diarization & Transcription',
+    detail:
+      'Speaker diarization with pyannote.audio 3.1, biometric voiceprint anchoring to identify the interviewer, participant isolation by speaking time, Faster-Whisper large-v3 transcription, and a text filter removing residual interviewer prompts. Transcribed 34.1 hours of clinical audio in ~2.5 hours across 10 GPU nodes on the University of Siegen HPC cluster (SLURM).',
+  },
+  {
+    phase: 'Phase 2',
+    title: 'Dual-Stream Feature Extraction',
+    detail:
+      'Extracted synchronized 8-second window representations using WavLM-Large for acoustic/prosodic biomarkers and Mental-RoBERTa for clinical lexical embeddings.',
+  },
+  {
+    phase: 'Phase 3',
+    title: 'Window-Level Gated Multimodal Fusion (GMU)',
+    detail:
+      'Combined audio and text embeddings with a Gated Multimodal Unit (GMU) trained via multi-task learning across individual PHQ-8 symptom items.',
+  },
+  {
+    phase: 'Phase 4',
+    title: 'Session-Level Cross-Modal Transformer',
+    detail:
+      'Aggregated window-level multimodal states across each full clinical interview using a Cross-Modal Transformer to produce session-level screening predictions.',
+  },
+  {
+    phase: 'Phase 5',
+    title: 'Grounded LLM Explanations (XAI)',
+    detail:
+      'Generated structured clinical explanation narratives via the Gemini API grounded directly in the Phase 4 model attention weights and multimodal gate values.',
+  },
+  {
+    phase: 'Phase 6',
+    title: 'Interactive Research Dashboard',
+    detail:
+      'Built a Streamlit research interface to inspect session predictions, modality gate weights, attention evidence, and generated explanations side-by-side.',
+  },
+];
+
+const results = [
+  {
+    metric: 'Interviewer contamination (before → after text filter)',
+    value: '14.18% → 1.09%',
+  },
+  {
+    metric: 'Diarization Error Rate (DER) / Word Error Rate (WER)',
+    value: '4.2% / 12.0%',
+  },
+  {
+    metric: 'Window-level validation ROC-AUC (Fusion / Audio / Text)',
+    value: '0.659 / 0.633 / 0.503',
+  },
+  {
+    metric: 'Held-out test session ROC-AUC (n = 56 participants)',
+    value: '0.614 (95% CI: 0.454–0.771)',
+  },
+  {
+    metric: 'Held-out test F1 score',
+    value: '0.566 (95% CI: 0.385–0.712)',
+  },
+  {
+    metric: 'Recall / Precision / Specificity (val threshold 0.160)',
+    value: '88.2% / 41.7% / 46.2%',
+  },
+];
+
+const citations = [
+  {
+    id: 'codit',
+    venue: 'IEEE CoDIT 2026',
+    bibtex: `@inproceedings{oleh2026leakage,
+  author    = {Oleh, Ugonna and Talib, Umair and Alam, Muhammad Ali and Obermaisser, Roman},
+  title     = {Leakage-Resilient Diarization and Feature Extraction Framework for Robust Multimodal Mental Health Corpora},
+  booktitle = {Proc. 12th Int. Conf. Control, Decision and Information Technologies (CoDIT)},
+  address   = {Bari, Italy},
+  month     = jul,
+  year      = {2026},
+  pages     = {2508--2512},
+  doi       = {10.1109/CoDIT70676.2026.11630977}
+}`,
+  },
+  {
+    id: 'coins',
+    venue: 'IEEE COINS 2026',
+    bibtex: `@inproceedings{talib2026glassbox,
+  author    = {Talib, Umair and Oleh, Ugonna and Alam, Muhammad Ali and Obermaisser, Roman},
+  title     = {The Glass Box Psychiatrist: Grounding LLM Clinical Narratives in Multimodal Transformer Attention Rollouts},
+  booktitle = {2026 IEEE International Conference on Omni Layer Intelligent Systems (COINS)},
+  year      = {2026},
+  pages     = {1--8},
+  doi       = {10.1109/COINS69995.2026.11715641}
+}`,
+  },
+];
+---
+
+<ProjectLayout
+  title="DepressiVoice-LLM"
+  subtitle="End-to-end multimodal depression screening from clinical interview recordings (E-DAIC), combining leakage-resilient speech/text pipelines with grounded, explainable LLM summaries."
+  status="Completed"
+  statusTone="completed"
+  meta="University of Siegen · Apr 2025 – Mar 2026 · Published at IEEE CoDIT & IEEE COINS 2026"
+  tags={[
+    'PyTorch',
+    'WavLM-Large',
+    'Mental-RoBERTa',
+    'pyannote.audio 3.1',
+    'Faster-Whisper',
+    'Cross-Modal Transformers',
+    'GMU Fusion',
+    'SLURM / HPC',
+    'XAI',
+  ]}
+  actions={[
+    {
+      label: 'GitHub Repository',
+      href: 'https://github.com/UmairTalib/DepressiVoice-LLM',
+      icon: 'code',
+      primary: true,
+      external: true,
+    },
+    {
+      label: 'IEEE CoDIT 2026',
+      href: 'https://ieeexplore.ieee.org/document/11630977',
+      icon: 'article',
+      external: true,
+    },
+    {
+      label: 'IEEE COINS 2026',
+      href: 'https://ieeexplore.ieee.org/abstract/document/11715641',
+      icon: 'article',
+      external: true,
+    },
+  ]}
+  nextProject={{ title: 'ECHO', href: '/projects/echo' }}
+>
+  <!-- Clinical Disclaimer -->
+  <div class="rounded-xl bg-surface-container-low border border-outline-variant/40 p-space-md flex items-start gap-space-sm">
+    <span class="material-symbols-outlined text-secondary text-[20px] mt-0.5 shrink-0" aria-hidden="true">
+      info
+    </span>
+    <p class="text-body-sm text-on-surface-variant leading-relaxed">
+      <strong class="text-primary font-semibold">Research code, not a medical device.</strong>
+      Developed as a university research project on the E-DAIC corpus using a PHQ-8 ≥ 10 screening
+      cut-off for elevated depressive symptoms. It is not clinically validated and must not be used
+      for medical diagnosis.
+    </p>
+  </div>
+
+  <!-- Overview -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Why It Matters</span>
+    <h2 class="text-headline-md text-primary">Trustworthy, leakage-checked multimodal screening</h2>
+    <p class="text-body-md text-on-surface-variant leading-relaxed">
+      Clinical interview datasets like E-DAIC often contain subtle interviewer speech bleed-through
+      that inflates model scores without capturing genuine patient biomarkers. DepressiVoice-LLM
+      addresses this end-to-end: first isolating patient speech with biometric voiceprint anchoring
+      and prompt filtering, then fusing acoustic and lexical streams with a Gated Multimodal Unit
+      and Cross-Modal Transformer, and finally grounding LLM-written clinical explanations in the
+      model's actual attention and modality gate weights.
+    </p>
+  </section>
+
+  <!-- 6-Phase Pipeline -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">System Architecture</span>
+    <h2 class="text-headline-md text-primary">Six-Phase Pipeline</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+      {
+        pipelinePhases.map((step) => (
+          <div class="bg-surface rounded-lg p-space-md flex flex-col gap-1.5">
+            <span class="text-label-sm text-secondary">{step.phase}</span>
+            <h3 class="text-headline-sm text-primary">{step.title}</h3>
+            <p class="text-body-sm text-on-surface-variant leading-relaxed">{step.detail}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Verified Results -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-md">
+    <span class="text-label-sm text-secondary uppercase tracking-wider">Empirical Evaluation</span>
+    <h2 class="text-headline-md text-primary">Measured Results &amp; Honest Caveats</h2>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-outline-variant/40 text-label-sm text-on-surface-variant">
+            <th class="py-2.5 pr-4 font-medium">Metric</th>
+            <th class="py-2.5 font-medium">Result</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-body-sm">
+          {
+            results.map((row) => (
+              <tr>
+                <td class="py-3 pr-4 text-on-surface">{row.metric}</td>
+                <td class="py-3 font-mono text-primary font-medium whitespace-nowrap">
+                  {row.value}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-surface rounded-lg p-space-md flex flex-col gap-1.5 text-body-sm text-on-surface-variant">
+      <span class="text-label-sm text-primary uppercase tracking-wider">How to read these numbers</span>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>
+          The text filter reduced interviewer contamination from 14.18% to 1.09%, significantly
+          limiting leakage without eliminating all edge cases.
+        </li>
+        <li>
+          At the window level, acoustic features (0.633) and multimodal fusion (0.659) substantially
+          outperformed text alone (0.503), as 8-second windows contain limited lexical context.
+        </li>
+        <li>
+          With 56 held-out test participants, the 95% confidence interval for session ROC-AUC spans
+          0.454–0.771; high sensitivity (88.2% recall) comes with lower precision (41.7%), meaning
+          any screening deployment would require clinician follow-up.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Citations -->
+  <section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/30 flex flex-col gap-space-lg">
+    <div>
+      <span class="text-label-sm text-secondary uppercase tracking-wider">Citations</span>
+      <h2 class="text-headline-md text-primary mt-1">IEEE Publications</h2>
+    </div>
+
+    <div class="flex flex-col gap-space-lg">
+      {
+        citations.map((c) => (
+          <div class="flex flex-col gap-space-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-headline-sm text-primary">{c.venue}</span>
+              <button
+                type="button"
+                data-copy-bibtex={c.id}
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-label-sm text-primary transition-colors cursor-pointer"
+              >
+                <span class="copy-icon material-symbols-outlined text-[15px]" aria-hidden="true">
+                  content_copy
+                </span>
+                <span class="copy-text">Copy BibTeX</span>
+              </button>
+            </div>
+            <pre
+              id={`bibtex-${c.id}`}
+              class="bg-surface rounded-lg p-space-md overflow-x-auto text-label-sm text-on-surface leading-relaxed"
+            ><code>{c.bibtex}</code></pre>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</ProjectLayout>
+
+<script>
+  document.querySelectorAll('[data-copy-bibtex]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-copy-bibtex');
+      const block = document.getElementById(`bibtex-${id}`);
+      const icon = btn.querySelector('.copy-icon');
+      const text = btn.querySelector('.copy-text');
+      const content = block?.textContent?.trim() ?? '';
+      try {
+        await navigator.clipboard.writeText(content);
+        if (icon) icon.textContent = 'check';
+        if (text) text.textContent = 'Copied';
+        setTimeout(() => {
+          if (icon) icon.textContent = 'content_copy';
+          if (text) text.textContent = 'Copy BibTeX';
+        }, 2000);
+      } catch {
+        // ignore
+      }
+    });
+  });
+</script>
