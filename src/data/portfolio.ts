@@ -122,11 +122,6 @@ export const researchProjects: ResearchProject[] = [
         href: '/projects/depressivoice-llm',
       },
       {
-        label: 'Paper',
-        href: 'https://ieeexplore.ieee.org/abstract/document/11715641',
-        external: true,
-      },
-      {
         label: 'GitHub',
         href: 'https://github.com/UmairTalib/DepressiVoice-LLM',
         external: true,

@@ -170,26 +170,31 @@ import { siteConfig } from '../data/portfolio';
     },
   };
 
-  const openModal = (mode) => {
-    const t = templates[mode] || templates.call;
-    if (titleEl) titleEl.textContent = t.heading;
+  const isMobileDevice = () =>
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
 
+  const buildDraft = (mode) => {
+    const t = templates[mode] || templates.call;
     const su = encodeURIComponent(t.subject);
     const body = encodeURIComponent(t.body);
     const to = encodeURIComponent(email);
+    return {
+      heading: t.heading,
+      gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${body}`,
+      outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${body}`,
+      yahoo: `https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${body}`,
+      mailto: `mailto:${email}?subject=${su}&body=${body}`,
+    };
+  };
 
-    if (gmailLink) {
-      gmailLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${body}`;
-    }
-    if (outlookLink) {
-      outlookLink.href = `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${body}`;
-    }
-    if (yahooLink) {
-      yahooLink.href = `https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${body}`;
-    }
-    if (mailtoLink) {
-      mailtoLink.href = `mailto:${email}?subject=${su}&body=${body}`;
-    }
+  const openModal = (mode) => {
+    const draft = buildDraft(mode);
+    if (titleEl) titleEl.textContent = draft.heading;
+    if (gmailLink) gmailLink.href = draft.gmail;
+    if (outlookLink) outlookLink.href = draft.outlook;
+    if (yahooLink) yahooLink.href = draft.yahoo;
+    if (mailtoLink) mailtoLink.href = draft.mailto;
 
     if (modal) {
       modal.classList.remove('hidden');
@@ -211,6 +216,10 @@ import { siteConfig } from '../data/portfolio';
     trigger.addEventListener('click', (e) => {
       e.preventDefault();
       const mode = trigger.getAttribute('data-open-contact') || 'call';
+      if (isMobileDevice()) {
+        window.location.href = buildDraft(mode).mailto;
+        return;
+      }
       openModal(mode);
     });
   });
