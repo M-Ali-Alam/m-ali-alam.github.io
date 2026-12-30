@@ -13,6 +13,11 @@ const {
   title = siteConfig.title,
   description = siteConfig.description,
 } = Astro.props;
+
+// Chat assistant backend: the local one while developing, Cloud Run in the built site.
+const chatApi = import.meta.env.DEV
+  ? 'http://localhost:8000'
+  : 'https://ask-ali-589800176579.europe-west1.run.app';
 ---
 
 <!doctype html>
@@ -48,5 +53,6 @@ const {
       <slot />
     </main>
     <Footer />
+    <script is:inline src="/widget.js" data-api={chatApi} data-privacy="/privacy#chat-assistant" defer></script>
   </body>
 </html>
