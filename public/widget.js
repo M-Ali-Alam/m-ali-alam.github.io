@@ -7,7 +7,7 @@
   const name = script.dataset.name || "Ali";
   const STORE = "ask-ali-chat";
   const PRIVACY = script.dataset.privacy || new URL("privacy.html", script.src).href;
-  const NOTICE = "I'm an AI assistant and can make mistakes. Please don't share sensitive data.";
+  const NOTICE = "I'm an AI assistant and can make mistakes. Chats are saved for up to 90 days. Please don't share sensitive data.";
   const PURPOSES = [
     ["recruiting", "Recruiting"],
     ["collaboration", "Collaboration"],
